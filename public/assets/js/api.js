@@ -68,4 +68,5 @@ export const api = {
   userMe: () => request('GET', '/user/me'),
   userLogout: () => request('POST', '/user/logout', { body: {} }),
   userMembers: () => request('GET', '/user/members'),
+  userRiwayat: () => request('GET', '/user/riwayat'),
 };

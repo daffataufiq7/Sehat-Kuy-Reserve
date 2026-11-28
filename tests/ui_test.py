@@ -6,6 +6,7 @@ Persiapan: server berjalan (php -S 127.0.0.1:8000 -t public public/router.php) d
 database baru dari `php database/setup.php --demo`.
 Jalankan: python3 tests/ui_test.py --base http://127.0.0.1:8000/ --db storage/database.sqlite
 Hasil: tests/hasil/ui_test_result.json + tangkapan layar di tests/hasil/ui/.
+Windows: set PYTHONUTF8=1; untuk memakai Microsoft Edge tambahkan --chromium "<path msedge.exe>".
 """
 import argparse, datetime, json, os, sqlite3, time
 from playwright.sync_api import sync_playwright, expect
@@ -46,7 +47,17 @@ def new_page(browser, w=1280, h=900):
     return ctx, page
 
 
-def pilih_slot_dan_lanjut(page, lap, tanggal, jam):
+def masuk(page, username='fajri'):
+    """Login akun pengguna demo (dibuat database/setup.php). Memesan dan melihat riwayat wajib login."""
+    page.goto(BASE + 'index.html#/login', wait_until='domcontentloaded')
+    page.locator('#app .modal-input').nth(0).fill(username)
+    page.locator('#app .modal-input').nth(1).fill('123456789')
+    page.locator('#app button[type=submit]').click()
+    page.locator('.btn-logout-sm').wait_for()
+
+
+def pilih_slot_dan_lanjut(page, lap, tanggal, jam, akun='fajri'):
+    masuk(page, akun)
     page.goto(f'{BASE}index.html#/jadwal/{lap}?tanggal={tanggal}', wait_until='domcontentloaded')
     page.locator(f'.slot[data-jam="{jam}"]').click()
     page.locator('#btn-lanjut').click()
@@ -99,22 +110,21 @@ with sync_playwright() as p:
     # ---------------------------------------------------------------- T31 validasi client + server
     ctx, page = new_page(browser)
     pilih_slot_dan_lanjut(page, 1, lusa3, '10:00')
+    wa_terkunci = page.get_attribute('#f-no_whatsapp', 'readonly') is not None
     page.fill('#f-nama_pemesan', 'An')
-    page.fill('#f-no_whatsapp', '0812')
     page.click('#btn-kirim')
     err_client = page.locator('.field.invalid').count()
     b1 = shot(page, 'T31_validasi_client_P03.png')
     page.fill('#f-nama_pemesan', 'Andi 123')     # lolos cek klien, ditolak server (huruf saja)
-    page.fill('#f-no_whatsapp', '081234567890')
     n0 = jumlah()
     page.click('#btn-kirim')
     page.wait_for_selector('.field.invalid')
     err_server = page.locator('.field.invalid .err').first.inner_text()
     b2 = shot(page, 'T31_validasi_server_P03.png')
     catat('T31', 'Input salah di form reservasi (validasi klien lalu validasi server 422)', 'Input salah',
-          'Nama "An" + WA "0812" → Kirim; lalu nama "Andi 123" → Kirim', 'Pesan di bawah field; data tidak terkirim; pesan server tampil di field yang sama',
-          f'field error (klien): {err_client}; pesan server: "{err_server}"; jumlah data {n0}→{jumlah()}',
-          err_client == 2 and 'huruf' in err_server and jumlah() == n0, f'{b1}, {b2}')
+          'Login → nama "An" → Kirim; lalu nama "Andi 123" → Kirim', 'Nomor WhatsApp terkunci mengikuti akun; pesan di bawah field; data tidak terkirim; pesan server tampil di field yang sama',
+          f'WA terkunci: {wa_terkunci}; field error (klien): {err_client}; pesan server: "{err_server}"; jumlah data {n0}→{jumlah()}',
+          wa_terkunci and err_client == 1 and 'huruf' in err_server and jumlah() == n0, f'{b1}, {b2}')
 
     # ---------------------------------------------------------------- T32 success end-to-end
     page.fill('#f-nama_pemesan', 'Andi Pratama')
@@ -138,9 +148,8 @@ with sync_playwright() as p:
 
     # ---------------------------------------------------------------- T33 double submit dari UI
     ctx, page = new_page(browser)
-    pilih_slot_dan_lanjut(page, 2, lusa3, '13:00')
+    pilih_slot_dan_lanjut(page, 2, lusa3, '13:00', 'daffa')
     page.fill('#f-nama_pemesan', 'Citra Ayu')
-    page.fill('#f-no_whatsapp', '081211112222')
     n0 = jumlah()
     page.evaluate("() => { const b = document.querySelector('#btn-kirim'); b.click(); b.click(); b.click(); }")
     busy = page.locator('#btn-kirim').inner_text() if page.locator('#btn-kirim').count() else '(sudah pindah halaman)'
@@ -152,9 +161,8 @@ with sync_playwright() as p:
 
     # ---------------------------------------------------------------- T34 konflik: penahanan habis saat mengisi form
     ctx, page = new_page(browser)
-    pilih_slot_dan_lanjut(page, 3, lusa3, '16:00')
+    pilih_slot_dan_lanjut(page, 3, lusa3, '16:00', 'fachry')
     page.fill('#f-nama_pemesan', 'Dewi Lestari')
-    page.fill('#f-no_whatsapp', '087811223344')
     db.execute("UPDATE slot SET lock_sampai = '2000-01-01 00:00:00' WHERE status_slot = 'Dikunci' AND id_lapangan = 3")
     n0 = jumlah()
     page.click('#btn-kirim')
@@ -232,7 +240,11 @@ with sync_playwright() as p:
     # ---------------------------------------------------------------- T38 pembatalan oleh pemesan di P05
     ctx, page = new_page(browser)
     kode_andi = db.execute("SELECT kode_reservasi FROM reservasi WHERE status_reservasi='Pending Approval' AND no_whatsapp='081234567890' ORDER BY id_reservasi DESC").fetchone()[0]
-    page.goto(f'{BASE}index.html#/riwayat?no_whatsapp=081234567890&kode_reservasi={kode_andi}', wait_until='domcontentloaded')
+    page.goto(f'{BASE}index.html#/riwayat', wait_until='domcontentloaded')
+    page.wait_for_selector('#hasil-riwayat [data-state="empty"]')
+    tertutup = page.locator('[data-kode]').count() == 0 and not page.is_visible('[data-nav="riwayat"]')
+    masuk(page)
+    page.click('[data-nav="riwayat"]')
     page.wait_for_selector(f'[data-kode="{kode_andi}"]')
     page.locator(f'[data-kode="{kode_andi}"]').get_by_role('button', name='Batalkan Reservasi').click()
     page.get_by_role('button', name='Ya, Batalkan').click()
@@ -241,13 +253,14 @@ with sync_playwright() as p:
     st = db.execute('SELECT status_reservasi FROM reservasi WHERE kode_reservasi=?', (kode_andi,)).fetchone()[0]
     sisa_tombol = page.locator(f'[data-kode="{kode_andi}"]').get_by_role('button', name='Batalkan Reservasi').count()
     catat('T38', 'Pemesan membatalkan reservasi Pending dari Riwayat Reservasi', 'CRUD valid',
-          f'P05 → Batalkan {kode_andi} → konfirmasi', 'Dialog konfirmasi; status berubah Dibatalkan; tombol Batalkan hilang',
-          f'status DB {st}; tombol Batalkan tersisa: {sisa_tombol}', st == 'Dibatalkan' and sisa_tombol == 0, b)
+          f'Buka P05 tanpa login → login → Batalkan {kode_andi} → konfirmasi', 'Tanpa login riwayat tertutup; setelah login: dialog konfirmasi, status Dibatalkan, tombol Batalkan hilang',
+          f'tertutup tanpa login: {tertutup}; status DB {st}; tombol Batalkan tersisa: {sisa_tombol}', tertutup and st == 'Dibatalkan' and sisa_tombol == 0, b)
     ctx.close()
 
     # ---------------------------------------------------------------- T39 tampilan mobile 390 px
     lebar = {}
     ctx, page = new_page(browser, 390, 844)
+    masuk(page)
     for nama, url in [('P02', f'index.html#/jadwal/1?tanggal={besok}'), ('P05', 'index.html#/riwayat')]:
         page.goto(BASE + url, wait_until='domcontentloaded'); page.wait_for_timeout(700)
         lebar[nama] = page.evaluate('document.documentElement.scrollWidth')
