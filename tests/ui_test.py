@@ -204,7 +204,7 @@ with sync_playwright() as p:
     # ---------------------------------------------------------------- T36 Tolak dengan alasan (update admin) + dialog validasi
     kode_pending = db.execute("SELECT kode_reservasi FROM reservasi WHERE status_reservasi = 'Pending Approval' AND nama_pemesan = 'Citra Ayu'").fetchone()[0]
     page.goto(f'{BASE}admin.html#/reservasi/{kode_pending}', wait_until='domcontentloaded')
-    page.get_by_role('button', name='⚠ Tolak').click()
+    page.get_by_role('button', name='Tolak', exact=True).click()
     page.fill('#dlg-input', 'penuh')
     page.get_by_role('button', name='Tolak Reservasi').click()
     dlg_err = page.locator('dialog .err').inner_text()
@@ -263,7 +263,8 @@ with sync_playwright() as p:
     masuk(page)
     for nama, url in [('P02', f'index.html#/jadwal/1?tanggal={besok}'), ('P05', 'index.html#/riwayat')]:
         page.goto(BASE + url, wait_until='domcontentloaded'); page.wait_for_timeout(700)
-        lebar[nama] = page.evaluate('document.documentElement.scrollWidth')
+        # scrollWidth saja tidak cukup: overflow-x: hidden menyembunyikan konten yang terpotong
+        lebar[nama] = page.evaluate("Math.max(document.documentElement.scrollWidth, document.getElementById('app').getBoundingClientRect().width)")
         shot(page, f'T39_mobile_{nama}.png', True)
     page.goto(BASE + 'admin.html#/login', wait_until='domcontentloaded')
     page.fill('#f-username', 'admin'); page.fill('#f-password', 'sehatkuy'); page.click('button[type=submit]')
