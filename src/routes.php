@@ -80,6 +80,11 @@ $router->add('GET', '/riwayat', function (Request $req) {
         ['total' => count($r['items'])]);
 });
 
+$router->add('GET', '/user/riwayat', function () {
+    $items = (new ReservasiService())->riwayatAkun();
+    return Response::ok($items, $items ? '' : 'Belum ada reservasi pada akun ini.', ['total' => count($items)]);
+});
+
 // ---------------------------------------------------------------- autentikasi admin (P06)
 $router->add('POST', '/auth/login', function (Request $req) {
     $in = Validator::make($req->json())
