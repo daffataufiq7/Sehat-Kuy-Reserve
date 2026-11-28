@@ -1,0 +1,24 @@
+LULUS T29 Loading state saat daftar lapangan dimuat (respons API ditahan ±1,5 detik) 
+      aktual: loading terlihat: True; teks: "Memuat daftar lapangan…"; kartu setelah selesai: 4
+LULUS T30 Gangguan API (koneksi gagal) lalu pulih dengan Coba Lagi 
+      aktual: pesan: "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi."; kartu setelah Coba Lagi: 4
+LULUS T31 Input salah di form reservasi (validasi klien lalu validasi server 422) 
+      aktual: field error (klien): 2; pesan server: "Nama hanya boleh berisi huruf, spasi, titik, apostrof, atau tanda hubung."; jumlah data 5→5
+LULUS T32 Create dari UI: pilih slot → ubah durasi 2 jam → kirim → konfirmasi → riwayat 
+      aktual: kode SKR-261102-06; toast "Reservasi terkirim dan menunggu verifikasi admin. Simpan Kod…"; badge di P05: Pending Approval
+LULUS T33 Double submit dari UI: tombol Kirim diklik 3 kali cepat 
+      aktual: label tombol saat proses: "Memproses…"; jumlah data 6→7
+LULUS T34 Slot tidak lagi ditahan saat Kirim (simulasi lewat 10 menit) 
+      aktual: banner "Waktu penahanan slot sudah habis atau slot sudah dipesan pengguna lain…"; timer Dilepas; nama tetap "Dewi Lestari"; jumlah data 7→7; kembali ke P02: True
+LULUS T35 Admin: pencarian tanpa hasil (empty state) lalu search + filter + sort 
+      aktual: empty: "Belum ada reservasi yang cocok"; baris hasil "andi": 3; URL #/antrean?q=andi&status=&sort=dibuat_pada&order=desc&page=1
+LULUS T36 Admin menolak reservasi: alasan terlalu pendek lalu alasan valid 
+      aktual: pesan dialog: "Alasan penolakan minimal 10 karakter."; toast "Reservasi ditolak. Slot dikembalikan menjadi Tersedia."; status DB Ditolak
+LULUS T37 Role access di UI: tombol Arsipkan hanya untuk pengelola 
+      aktual: tombol untuk pengelola: 1; untuk petugas: 0; keterangan petugas: "Arsip hanya dapat dilakukan oleh pengelola."
+LULUS T38 Pemesan membatalkan reservasi Pending dari Riwayat Reservasi 
+      aktual: status DB Dibatalkan; tombol Batalkan tersisa: 0
+LULUS T39 Tampilan mobile 390 px tanpa horizontal scroll (NFR-01) 
+      aktual: scrollWidth P02=390, P05=390, P07=390
+
+Ringkasan UI: 11 dari 11 skenario lulus.

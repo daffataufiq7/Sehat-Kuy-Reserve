@@ -1,0 +1,13 @@
+POST /auth/login
+{"username":"petugas","password":"sehatkuy"}
+
+HTTP 200
+{
+    "data": {
+        "nama": "Petugas Jaga",
+        "username": "petugas",
+        "role": "petugas",
+        "csrf_token": "393e4df4a28b7d88afba9f61ee34570c"
+    },
+    "message": "Login berhasil."
+}

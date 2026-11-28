@@ -1,0 +1,14 @@
+POST /reservasi
+{"lock_token":"2c6d9b7ffacd6b60585d77f82edf3aa6","nama_pemesan":"Bi","no_whatsapp":"0813-55x"}
+
+HTTP 422
+{
+    "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Periksa kembali data yang diisi.",
+        "fields": {
+            "nama_pemesan": "Nama minimal 3 huruf.",
+            "no_whatsapp": "Nomor WhatsApp harus diawali 08 dan berisi 10–13 digit, contoh 081234567890."
+        }
+    }
+}

@@ -1,0 +1,64 @@
+Skema sqlite dibuat.
+Data awal: 5 lapangan (1 nonaktif), akun admin/sehatkuy (pengelola) dan petugas/sehatkuy (petugas).
+Base URL: http://127.0.0.1:8765/api
+Driver DB: sqlite
+Waktu uji: 2026-11-02 20:19:14
+
+LULUS T01  Create reservasi valid (lock slot → kirim reservasi)
+      aktual: lock 201; create 201; kode SKR-261102-01; status Pending Approval; nama "Andi Pratama"; WA 081234567890; slot 19:00=Reserved, 20:00=Reserved; jumlah data 0→1
+LULUS T02  Read detail oleh pemesan (nomor WA cocok)
+      aktual: 200; Lapangan Futsal A 2026-11-03 19:00–21:00; status Pending Approval; field id/request_id ada: tidak
+LULUS T03  Read list antrean admin (default urut tanggal main terdekat)
+      aktual: 200; total 5; urutan: 2026-11-03 16:00, 2026-11-03 19:00, 2026-11-04 08:00, 2026-11-04 18:00, 2026-11-05 20:00; page 1/1
+LULUS T04  Update status oleh admin: Setujui
+      aktual: 200; status Disetujui; diverifikasi_oleh Pengelola Lapangan; slot 19:00=Terisi, 20:00=Terisi; pesan "Reservasi disetujui. Slot kini berstatus Terisi."
+LULUS T05  Delete (arsip/soft delete) reservasi Ditolak oleh pengelola
+      aktual: DELETE 200; GET sesudahnya 404; baris di DB: 1; dihapus_pada 2026-11-02 20:19:14
+LULUS T06  Input salah: nama terlalu pendek, WA salah format, catatan > 200
+      aktual: 422 VALIDATION_ERROR; fields: nama_pemesan: Nama minimal 3 huruf. | no_whatsapp: Nomor WhatsApp harus diawali 08 dan berisi 10–13 digit, contoh 081234567890. | catatan: Catatan maksimal 200 karakter.; jumlah data 5→5; slot 10:00=Dikunci
+LULUS T07  Field wajib kosong (body {})
+      aktual: 422 VALIDATION_ERROR; fields: lock_token, nama_pemesan, no_whatsapp
+LULUS T08  Field sensitif dikirim klien (status_reservasi, id_admin, kode_reservasi)
+      aktual: POST 422 VALIDATION_ERROR (status_reservasi, id_admin); PATCH 422 VALIDATION_ERROR (kode_reservasi); status SKR-261102-02 di DB: Pending Approval
+LULUS T09  Hasil pencarian kosong (admin)
+      aktual: 200; data []; pesan "Belum ada reservasi yang cocok dengan pencarian."; total 0
+LULUS T10  Riwayat pengguna: nomor WA tidak cocok dengan kode
+      aktual: 200; data []; pesan "Tidak ada reservasi dengan nomor WhatsApp dan Kode Reservasi tersebut."
+LULUS T11  Role tanpa izin: petugas mengarsipkan reservasi
+      aktual: 403 FORBIDDEN "Peran Anda (petugas) tidak memiliki izin untuk aksi ini."; dihapus_pada=NULL
+LULUS T12  Tanpa login: buka antrean & setujui reservasi
+      aktual: GET 401 UNAUTHENTICATED; PATCH 401 UNAUTHENTICATED; status SKR-261102-02: Pending Approval
+LULUS T13  Pengguna membatalkan reservasi milik orang lain
+      aktual: 403 FORBIDDEN "Nomor WhatsApp tidak cocok dengan Kode Reservasi ini."; status: Pending Approval
+LULUS T14  Transisi status ilegal: Disetujui → Ditolak (admin) dan Disetujui → Dibatalkan (pemesan)
+      aktual: admin 409 TRANSISI_ILEGAL; pemesan 409 TRANSISI_ILEGAL "Reservasi berstatus Disetujui tidak dapat diubah menjadi Dibatalkan."; status: Disetujui; slot 19:00=Terisi
+LULUS T15  Hapus reservasi yang masih aktif (Pending Approval)
+      aktual: 409 TIDAK_BOLEH_DIHAPUS; status: Pending Approval
+LULUS T16  Dua pengguna menahan slot yang sama bersamaan
+      aktual: status 201 & 409; kode error: -/SLOT_TIDAK_TERSEDIA
+LULUS T17  Kirim setelah waktu penahanan 10 menit habis
+      aktual: 409 LOCK_TIDAK_VALID; jumlah data 5→5; slot 09:00=Tersedia
+LULUS T18  Double submit: 2 request bersamaan + 1 kirim ulang dengan request_id sama
+      aktual: status bersamaan 200 & 201; kirim ulang 200; kode unik: SKR-261102-06; jumlah data 5→6
+LULUS T19  Status berubah oleh request bersamaan (pengelola Setujui, petugas Tolak)
+      aktual: status 200 & 409; status akhir Disetujui; slot Terisi
+LULUS T20  Search (huruf besar/kecil), filter status, sort, pagination, parameter ilegal
+      aktual: q: 200 → Andi Pratama, Andika Saputra; filter: 200 → Ditolak; page2: 200 → SKR-261102-04, SKR-261102-05 (total 6, 3 hal); sort ilegal: 422 VALIDATION_ERROR (sort, order); q SQL: 200 total 0
+LULUS T21  Admin menolak tanpa alasan
+      aktual: 422 VALIDATION_ERROR (Alasan penolakan wajib diisi.); status: Pending Approval
+LULUS T22  Update oleh pemesan: batalkan reservasi sendiri yang masih Pending
+      aktual: 200; status Dibatalkan; slot 20:00=Tersedia; pesan "Reservasi dibatalkan. Slot dikembalikan menjadi Tersedia."
+LULUS T23  Admin login tetapi request tanpa token CSRF
+      aktual: 403 CSRF_TIDAK_VALID; status: Pending Approval
+LULUS T24  JSON rusak, endpoint tidak ada, metode tidak didukung
+      aktual: 400 BAD_REQUEST; 404 NOT_FOUND; 405 METHOD_NOT_ALLOWED
+LULUS T25  Aturan domain tanggal & jam: kemarin, > 30 hari, melewati jam tutup, lapangan nonaktif
+      aktual: 422 (Tanggal sudah lewat. Pilih hari ini atau tanggal berikutnya.); 422 (Reservasi paling jauh 30 hari ke depan.); 422 (Durasi melewati jam tutup 21:00.); 404 NOT_FOUND
+LULUS T26  Ubah durasi 1 → 2 jam saat jam berikutnya sudah ditahan orang lain
+      aktual: 409 SLOT_TIDAK_TERSEDIA "Hanya 1 jam berurutan yang masih tersedia mulai pukul 18:00."; maks 1; token 18:00 masih milik A: ya
+LULUS T27  Durasi 0, durasi 4 jam, durasi teks, dan jam tidak bulat
+      aktual: durasi 0: 422 (Durasi harus antara 1 dan 3.); durasi 4: 422; teks + 12:30: 422 (jam_mulai, durasi_jam); slot terkunci: 0
+LULUS T28  Gangguan server: database tidak dapat diakses
+      aktual: 500 SERVER_ERROR "Terjadi gangguan pada server. Coba lagi beberapa saat lagi." request_id ca73231d; memuat path/stack: tidak
+
+Ringkasan: 28 dari 28 skenario lulus.

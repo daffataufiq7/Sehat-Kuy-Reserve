@@ -1,0 +1,21 @@
+POST /slot/lock
+{"id_lapangan":1,"tanggal":"2026-11-06","jam_mulai":"19:00","durasi_jam":2}
+
+HTTP 201
+{
+    "data": {
+        "lock_token": "2c6d9b7ffacd6b60585d77f82edf3aa6",
+        "lock_sampai": "2026-11-02 20:29:49",
+        "berlaku_detik": 600,
+        "id_lapangan": 1,
+        "nama_lapangan": "Lapangan Futsal A",
+        "tanggal": "2026-11-06",
+        "jam_mulai": "19:00",
+        "jam_selesai": "21:00",
+        "durasi_jam": 2,
+        "harga_per_jam": 100000,
+        "total_harga": 200000,
+        "maks_durasi_tersedia": 3
+    },
+    "message": "Slot ditahan untuk Anda selama 10 menit."
+}

@@ -1,0 +1,101 @@
+GET /reservasi?status=&sort=tanggal_main&order=asc&per_page=3&page=1
+
+HTTP 200
+{
+    "data": [
+        {
+            "kode_reservasi": "SKR-261102-02",
+            "status": "Disetujui",
+            "nama_pemesan": "Sinta Maharani",
+            "no_whatsapp": "085712345678",
+            "lapangan": {
+                "id_lapangan": 2,
+                "nama_lapangan": "Lapangan Badminton B",
+                "jenis_olahraga": "Badminton"
+            },
+            "tanggal": "2026-11-03",
+            "jam_mulai": "16:00",
+            "jam_selesai": "17:00",
+            "durasi_jam": 1,
+            "total_harga": 60000,
+            "catatan": null,
+            "alasan_tolak": null,
+            "dibuat_pada": "2026-11-02 20:19:49",
+            "diverifikasi_pada": "2026-11-02 20:19:49",
+            "dibatalkan_pada": null,
+            "dapat_dibatalkan": false,
+            "diverifikasi_oleh": "Pengelola Lapangan",
+            "aksi_tersedia": [],
+            "dapat_diarsipkan": false
+        },
+        {
+            "kode_reservasi": "SKR-261102-01",
+            "status": "Pending Approval",
+            "nama_pemesan": "Andi Pratama",
+            "no_whatsapp": "081234567890",
+            "lapangan": {
+                "id_lapangan": 1,
+                "nama_lapangan": "Lapangan Futsal A",
+                "jenis_olahraga": "Futsal"
+            },
+            "tanggal": "2026-11-03",
+            "jam_mulai": "19:00",
+            "jam_selesai": "21:00",
+            "durasi_jam": 2,
+            "total_harga": 200000,
+            "catatan": null,
+            "alasan_tolak": null,
+            "dibuat_pada": "2026-11-02 20:19:49",
+            "diverifikasi_pada": null,
+            "dibatalkan_pada": null,
+            "dapat_dibatalkan": true,
+            "diverifikasi_oleh": null,
+            "aksi_tersedia": [
+                "Disetujui",
+                "Ditolak"
+            ],
+            "dapat_diarsipkan": false
+        },
+        {
+            "kode_reservasi": "SKR-261102-03",
+            "status": "Ditolak",
+            "nama_pemesan": "Rizky Hidayat",
+            "no_whatsapp": "081398765432",
+            "lapangan": {
+                "id_lapangan": 1,
+                "nama_lapangan": "Lapangan Futsal A",
+                "jenis_olahraga": "Futsal"
+            },
+            "tanggal": "2026-11-04",
+            "jam_mulai": "08:00",
+            "jam_selesai": "09:00",
+            "durasi_jam": 1,
+            "total_harga": 100000,
+            "catatan": null,
+            "alasan_tolak": "Lapangan dipakai kegiatan kampus pada jam tersebut.",
+            "dibuat_pada": "2026-11-02 20:19:49",
+            "diverifikasi_pada": "2026-11-02 20:19:49",
+            "dibatalkan_pada": null,
+            "dapat_dibatalkan": false,
+            "diverifikasi_oleh": "Pengelola Lapangan",
+            "aksi_tersedia": [],
+            "dapat_diarsipkan": true
+        }
+    ],
+    "message": "",
+    "meta": {
+        "page": 1,
+        "per_page": 3,
+        "total": 6,
+        "total_pages": 2,
+        "sort": "tanggal_main",
+        "order": "asc",
+        "filter": [],
+        "jumlah_per_status": {
+            "Pending Approval": 3,
+            "Disetujui": 1,
+            "Ditolak": 1,
+            "Dibatalkan": 1
+        }
+    }
+}

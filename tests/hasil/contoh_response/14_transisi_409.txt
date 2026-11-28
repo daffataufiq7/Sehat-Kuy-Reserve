@@ -1,0 +1,13 @@
+PATCH /reservasi/SKR-261102-06/status
+{"status":"Ditolak","alasan_tolak":"Mencoba menolak yang sudah disetujui"}
+
+HTTP 409
+{
+    "error": {
+        "code": "TRANSISI_ILEGAL",
+        "message": "Reservasi berstatus Disetujui tidak dapat diubah menjadi Ditolak.",
+        "data": {
+            "status_saat_ini": "Disetujui"
+        }
+    }
+}

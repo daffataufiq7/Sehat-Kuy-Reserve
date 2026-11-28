@@ -1,0 +1,10 @@
+GET http://127.0.0.1:8766/api/lapangan
+
+HTTP 500
+{
+    "error": {
+        "code": "SERVER_ERROR",
+        "message": "Terjadi gangguan pada server. Coba lagi beberapa saat lagi.",
+        "request_id": "7baf5831"
+    }
+}

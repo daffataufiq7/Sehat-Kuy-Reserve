@@ -1,0 +1,9 @@
+DELETE /reservasi/SKR-261102-03
+
+HTTP 403
+{
+    "error": {
+        "code": "FORBIDDEN",
+        "message": "Peran Anda (petugas) tidak memiliki izin untuk aksi ini."
+    }
+}

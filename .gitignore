@@ -1,0 +1,10 @@
+# Local SQLite database & logs
+storage/*.sqlite
+storage/*.sqlite-*
+storage/logs/*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

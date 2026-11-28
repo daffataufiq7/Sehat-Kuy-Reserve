@@ -1,0 +1,10 @@
+POST /reservasi
+{"nama_pemesan": "Bima",
+
+HTTP 400
+{
+    "error": {
+        "code": "BAD_REQUEST",
+        "message": "Isi permintaan bukan JSON yang valid."
+    }
+}
