@@ -145,6 +145,7 @@ a:hover {
 }
 
 .topbar-in, .wrap {
+  width: 100%; /* tanpa ini, baris yang bisa digeser (tab venue, tanggal) melebarkan seluruh halaman di HP */
   max-width: 1140px;
   margin: 0 auto;
   padding-left: max(20px, env(safe-area-inset-left, 0px));
@@ -279,7 +280,7 @@ a:hover {
 }
 
 .grid-3 {
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 24px;
 }
 
@@ -766,11 +767,6 @@ a:hover {
 .admin-login-head {
   text-align: center;
   margin-bottom: 22px;
-}
-
-.admin-login-icon {
-  font-size: 40px;
-  margin-bottom: 8px;
 }
 
 .admin-login-card h1 {
@@ -1815,11 +1811,11 @@ dialog.confirm .actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 4px;
+  margin-top: auto; /* garis bawah kartu sejajar walau panjang spesifikasinya berbeda */
   padding-top: 6px;
   border-top: 1px dashed var(--line);
   font-size: 11.5px;
-  height: 28px; /* tinggi tetap: teks "Tersedia" (emoji) dan "Terpilih" punya tinggi huruf berbeda */
+  height: 28px; /* tinggi tetap agar ukuran kartu tidak berubah saat teks status berganti */
 }
 
 /* Saat jadwal dimuat ulang, redupkan hanya bila memakan waktu agar tidak berkedip */
@@ -2102,6 +2098,7 @@ dialog.confirm .actions {
   align-items: center;
   justify-content: center;
   font-size: 12px;
+  font-weight: 700;
 }
 
 .user-profile-badge .user-name {
@@ -2361,4 +2358,127 @@ dialog.confirm .actions {
   padding: 36px 32px;
   box-shadow: 0 10px 30px rgba(0,0,0,0.06);
   border: 1px solid #E2E8F0;
+}
+
+/* Tinggi pilihan dan input tanggal disamakan agar sejajar */
+.field input, .field select {
+  min-height: 44px;
+}
+
+/* ==========================================================================
+   Responsif: tablet dan HP (laptop memakai aturan di atas)
+   ========================================================================== */
+
+/* Tablet: header tetap satu baris */
+@media (min-width: 768px) and (max-width: 880px) {
+  .topbar-in { gap: 10px; }
+  .brand { font-size: 19px; }
+  .nav { gap: 2px; }
+  .nav > a { padding: 8px; font-size: 13px; }
+  .user-nav-wrap { margin-left: 4px; }
+  .user-profile-badge .user-name { max-width: 90px; }
+  .admin-user-pill { padding: 6px 10px; font-size: 12px; }
+}
+
+@media (max-width: 767px) {
+  /* Header ringkas: baris 1 nama situs + akun, baris 2 menu */
+  .topbar-in { position: relative; gap: 8px; padding-block: 10px 8px; }
+  .brand { font-size: 18px; min-height: 36px; }
+  .nav { width: 100%; margin-left: 0; gap: 4px; flex-wrap: nowrap; align-items: center; }
+  .nav > a {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 4px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .user-nav-wrap { position: absolute; top: 10px; right: max(16px, env(safe-area-inset-right, 0px)); margin: 0; min-height: 36px; }
+  .user-profile-badge .user-name { max-width: 90px; }
+  #admin-nav > a { flex: 0 0 auto; padding-inline: 10px; }
+  .admin-user-pill { flex: 1; min-width: 0; padding: 6px 10px; }
+  .admin-user-pill span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+@media (max-width: 640px) {
+  .topbar-in, .wrap {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { padding-block: 18px 40px; }
+  h1 { font-size: 26px; }
+  h2 { font-size: 21px; }
+  .card { padding: 16px; }
+  .two-col { gap: 16px; }
+
+  /* Beranda */
+  .card.hero-card { padding: 22px 18px; margin-bottom: 18px; }
+  .card.hero-card h1 { font-size: 27px; }
+  .card.hero-card .muted { font-size: 14px; margin-bottom: 16px; }
+  .card.hero-card .btn { flex: 1 1 auto; padding-inline: 12px; white-space: nowrap; }
+  .platform-features { margin-top: 16px; padding-top: 12px; gap: 6px; }
+  .court-card-body { padding: 18px; }
+  .court-card-footer { flex-wrap: wrap; }
+  .court-card-footer .btn { flex-grow: 1; }
+
+  /* Deretan tanggal digeser ke samping, tidak dipersempit */
+  .date-btn { flex: 0 0 auto; white-space: nowrap; }
+
+  /* Slot jam: tiga kolom di HP agar tidak terlalu panjang */
+  .slots { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
+  .slot { padding: 10px 4px; text-align: center; }
+  .slot b { font-size: 13.5px; }
+  .slot span { font-size: 12px; }
+  .duration-selector-wrap { padding: 12px; }
+  .duration-pills { width: 100%; }
+  .duration-btn { flex: 1; }
+
+  /* Form, konfirmasi, login */
+  #form-reservasi + .chips .btn { flex: 1; }
+  .card.confirmation-card { padding: 24px 16px 18px; }
+  .confirmation-summary-box { padding: 14px; }
+  .confirmation-actions .btn { width: 100%; }
+  .card.user-login-page-card { padding: 22px 18px; margin-block: 0; }
+
+  /* Admin */
+  .pager .chips { flex: 1 1 100%; }
+  .pager .chips .btn { flex: 1; }
+  /* Filter: hanya pasangan tanggal yang bersebelahan, pilihan lain selebar layar agar teksnya terbaca */
+  form[role="search"] .toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  form[role="search"] .toolbar .field { grid-column: 1 / -1; }
+  form[role="search"] .toolbar .field:nth-child(4), form[role="search"] .toolbar .field:nth-child(5) { grid-column: auto; }
+  form[role="search"] .field input[type="date"] { padding-inline: 8px; }
+}
+
+/* Nomor lapangan dua kolom: 10 lapangan tidak perlu digulir terlalu jauh (spesifikasi ada di Ringkasan Booking) */
+@media (min-width: 360px) and (max-width: 600px) {
+  .subcourt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .subcourt-card { padding: 10px; }
+  .subcourt-card-top { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .subcourt-type { font-size: 12px; }
+  .subcourt-spec, .subcourt-card-footer .muted { display: none; }
+  .subcourt-status { white-space: nowrap; }
+}
+
+/* HP yang sangat sempit */
+@media (max-width: 479px) {
+  .user-profile-badge .user-name { display: none; }
+}
+
+@media (max-width: 359px) {
+  .brand { font-size: 16px; gap: 6px; }
+  .nav > a { font-size: 11.5px; padding-inline: 2px; }
+  form[role="search"] .toolbar .field:nth-child(4), form[role="search"] .toolbar .field:nth-child(5) { grid-column: 1 / -1; }
+}
+
+/* iPhone memperbesar halaman otomatis bila huruf isian di bawah 16px */
+@media (max-width: 640px), (pointer: coarse) {
+  .field input, .field select, .field textarea, .modal-input { font-size: 16px; }
+}
+
+/* Layar sentuh: tombol cukup besar untuk jari */
+@media (pointer: coarse) {
+  .nav > a, .chip, .venue-tab-btn, .duration-btn { min-height: 40px; }
+  .btn-logout-sm, .btn-user-login { min-height: 36px; }
 }

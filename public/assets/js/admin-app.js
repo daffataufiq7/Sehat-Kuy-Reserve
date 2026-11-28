@@ -27,7 +27,7 @@ function renderNav() {
     el('a', { href: lastAntrean, 'aria-current': 'page', text: 'Antrean Reservasi' }),
     el('span', { class: 'admin-user-pill' },
       el('span', { class: 'admin-live-dot' }),
-      el('span', { text: `🏢 ${user.nama} (${user.role})` })),
+      el('span', { text: `${user.nama} (${user.role})` })),
     el('a', { href: '#/logout', text: 'Keluar' }),
   ] : []));
 }
@@ -82,7 +82,6 @@ function pageLogin() {
   const masuk = el('button', { class: 'btn btn-primary btn-block', type: 'submit', text: 'Masuk' });
   const form = el('form', { novalidate: true, class: 'card admin-login-card', style: 'max-width:440px;margin:32px auto;padding:28px;' },
     el('div', { class: 'admin-login-head' },
-      el('div', { class: 'admin-login-icon' }, '🏢'),
       el('h1', { text: 'Portal Mitra GOR' }),
       el('p', { class: 'muted', text: 'Masuk untuk mengelola jadwal dan memverifikasi pesanan lapangan GOR Anda.' })),
     banner,
@@ -90,7 +89,7 @@ function pageLogin() {
     field('password', 'Password', el('input', { type: 'password', autocomplete: 'current-password', placeholder: 'sehatkuy' }), { required: true }),
     masuk,
     el('div', { class: 'demo-hint', style: 'margin-top:16px;padding:10px 12px;background:var(--soft);border-radius:8px;font-size:12px;text-align:center;' },
-      el('span', { class: 'muted', text: '💡 Akun Demo Mitra: ' }),
+      el('span', { class: 'muted', text: 'Akun Demo Mitra: ' }),
       el('code', { text: 'admin' }), el('span', { class: 'muted', text: ' (Pengelola) | ' }),
       el('code', { text: 'petugas' }), el('span', { class: 'muted', text: ' · Pass: ' }),
       el('code', { text: 'sehatkuy' })
@@ -207,7 +206,7 @@ async function pageDetail(kode) {
     }
   });
   if (r.aksi_tersedia.includes('Disetujui')) {
-    const setujui = el('button', { class: 'btn btn-primary btn-block', type: 'button', text: '✓ Setujui' });
+    const setujui = el('button', { class: 'btn btn-primary btn-block', type: 'button', text: 'Setujui' });
     setujui.onclick = async () => {
       const { confirmed } = await confirmDialog({ title: 'Setujui reservasi?', message: `${r.kode_reservasi} · ${r.lapangan.nama_lapangan} · ${tanggalID(r.tanggal)} ${r.jam_mulai}–${r.jam_selesai}. Slot akan berstatus Terisi.`, confirmText: 'Setujui' });
       if (confirmed && await jalankan(setujui, 'Memproses…', () => api.ubahStatus(r.kode_reservasi, { status: 'Disetujui' }))) pageDetail(kode);
@@ -216,7 +215,7 @@ async function pageDetail(kode) {
     aksi.append(setujui);
   }
   if (r.aksi_tersedia.includes('Ditolak')) {
-    const tolak = el('button', { class: 'btn btn-danger btn-block', type: 'button', text: '⚠ Tolak' });
+    const tolak = el('button', { class: 'btn btn-danger btn-block', type: 'button', text: 'Tolak' });
     tolak.onclick = async () => {
       const { confirmed, value } = await confirmDialog({ title: 'Tolak reservasi?', message: 'Alasan akan terlihat oleh pemesan di Riwayat Reservasi. Slot dikembalikan menjadi Tersedia.', confirmText: 'Tolak Reservasi', danger: true,
         input: { label: 'Alasan penolakan', min: 10, max: 200, help: 'Minimal 10 karakter, contoh: lapangan dipakai kegiatan kampus.' } });
