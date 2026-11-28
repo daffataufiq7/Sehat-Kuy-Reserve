@@ -1,0 +1,255 @@
+{
+    "meta": {
+        "dijalankan_pada": "2026-11-02 23:13:46",
+        "base_url": "http://127.0.0.1:8000/api",
+        "driver_db": "sqlite",
+        "php": "8.2.12",
+        "lulus": 27,
+        "total": 27
+    },
+    "hasil": [
+        {
+            "id": "T01",
+            "skenario": "Create reservasi valid (lock slot → kirim reservasi)",
+            "kategori": "CRUD valid",
+            "kondisi": "Futsal A, 2026-11-03 19:00, 2 jam; nama berspasi ganda; WA +62 812-3456-7890",
+            "expected": "201 Created; status Pending Approval; kode SKR-YYMMDD-NN; nama & WA dinormalisasi; slot jadi Reserved; data +1",
+            "aktual": "lock 201; create 201; kode SKR-261102-01; status Pending Approval; nama \"Andi Pratama\"; WA 081234567890; slot 19:00=Reserved, 20:00=Reserved; jumlah data 0→1",
+            "lulus": true
+        },
+        {
+            "id": "T02",
+            "skenario": "Read detail oleh pemesan (nomor WA cocok)",
+            "kategori": "CRUD valid",
+            "kondisi": "GET /reservasi/SKR-261102-01?no_whatsapp=081234567890",
+            "expected": "200 OK; data lapangan, tanggal, jam, status (AC-03.2); tanpa field internal",
+            "aktual": "200; GOR Champion Futsal 2026-11-03 19:00–21:00; status Pending Approval; field id/request_id ada: tidak",
+            "lulus": true
+        },
+        {
+            "id": "T03",
+            "skenario": "Read list antrean admin (default urut tanggal main terdekat)",
+            "kategori": "CRUD valid",
+            "kondisi": "Login admin; GET /reservasi?status=Pending Approval",
+            "expected": "200 OK; 5 reservasi Pending; urut tanggal+jam naik (BR-13); meta paginasi",
+            "aktual": "200; total 5; urutan: 2026-11-03 16:00, 2026-11-03 19:00, 2026-11-04 08:00, 2026-11-04 18:00, 2026-11-05 20:00; page 1/1",
+            "lulus": true
+        },
+        {
+            "id": "T04",
+            "skenario": "Update status oleh admin: Setujui",
+            "kategori": "CRUD valid",
+            "kondisi": "PATCH /reservasi/SKR-261102-01/status {status: Disetujui} + CSRF",
+            "expected": "200 OK; status Disetujui; slot Reserved → Terisi (BR-10); pesan konfirmasi",
+            "aktual": "200; status Disetujui; diverifikasi_oleh Pengelola Lapangan; slot 19:00=Terisi, 20:00=Terisi; pesan \"Reservasi disetujui. Slot kini berstatus Terisi.\"",
+            "lulus": true
+        },
+        {
+            "id": "T05",
+            "skenario": "Delete (arsip/soft delete) reservasi Ditolak oleh pengelola",
+            "kategori": "CRUD valid",
+            "kondisi": "Reservasi SKR-261102-03 berstatus Ditolak; DELETE /reservasi/SKR-261102-03",
+            "expected": "200 OK; tidak tampil lagi (GET → 404); baris tetap ada di database untuk audit (BR-18)",
+            "aktual": "DELETE 200; GET sesudahnya 404; baris di DB: 1; dihapus_pada 2026-11-02 23:13:45",
+            "lulus": true
+        },
+        {
+            "id": "T06",
+            "skenario": "Input salah: nama terlalu pendek, WA salah format, catatan > 200",
+            "kategori": "Input salah",
+            "kondisi": "nama \"An\", WA \"0812-34x\", catatan 201 karakter",
+            "expected": "422 VALIDATION_ERROR; pesan per field; data tidak bertambah; slot tetap Dikunci",
+            "aktual": "422 VALIDATION_ERROR; fields: nama_pemesan: Nama minimal 3 huruf. | no_whatsapp: Nomor WhatsApp harus diawali 08 dan berisi 10–13 digit, contoh 081234567890. | catatan: Catatan maksimal 200 karakter.; jumlah data 5→5; slot 10:00=Dikunci",
+            "lulus": true
+        },
+        {
+            "id": "T07",
+            "skenario": "Field wajib kosong (body {})",
+            "kategori": "Input salah",
+            "kondisi": "POST /reservasi dengan body kosong",
+            "expected": "422; field lock_token, nama_pemesan, no_whatsapp wajib",
+            "aktual": "422 VALIDATION_ERROR; fields: lock_token, nama_pemesan, no_whatsapp",
+            "lulus": true
+        },
+        {
+            "id": "T08",
+            "skenario": "Field sensitif dikirim klien (status_reservasi, id_admin, kode_reservasi)",
+            "kategori": "Input salah",
+            "kondisi": "POST /reservasi + status_reservasi & id_admin; PATCH + kode_reservasi",
+            "expected": "422 untuk keduanya; field sensitif ditolak; status tidak berubah",
+            "aktual": "POST 422 VALIDATION_ERROR (status_reservasi, id_admin); PATCH 422 VALIDATION_ERROR (kode_reservasi); status SKR-261102-02 di DB: Pending Approval",
+            "lulus": true
+        },
+        {
+            "id": "T09",
+            "skenario": "Hasil pencarian kosong (admin)",
+            "kategori": "Pencarian kosong",
+            "kondisi": "GET /reservasi?q=zzzz",
+            "expected": "200 OK; data [] + pesan empty state (bukan error)",
+            "aktual": "200; data []; pesan \"Belum ada reservasi yang cocok dengan pencarian.\"; total 0",
+            "lulus": true
+        },
+        {
+            "id": "T10",
+            "skenario": "Riwayat pengguna: nomor WA tidak cocok dengan kode",
+            "kategori": "Pencarian kosong",
+            "kondisi": "no_whatsapp=089999999999, kode SKR-261102-01 (milik nomor lain)",
+            "expected": "200 OK; data [] (tidak membocorkan reservasi orang lain); pesan empty state",
+            "aktual": "200; data []; pesan \"Tidak ada reservasi dengan nomor WhatsApp dan Kode Reservasi tersebut.\"",
+            "lulus": true
+        },
+        {
+            "id": "T11",
+            "skenario": "Role tanpa izin: petugas mengarsipkan reservasi",
+            "kategori": "Role tanpa izin",
+            "kondisi": "Login petugas; DELETE /reservasi/SKR-261102-04 (status Ditolak)",
+            "expected": "403 FORBIDDEN; data tidak berubah (dihapus_pada tetap kosong)",
+            "aktual": "403 FORBIDDEN \"Peran Anda (petugas) tidak memiliki izin untuk aksi ini.\"; dihapus_pada=NULL",
+            "lulus": true
+        },
+        {
+            "id": "T12",
+            "skenario": "Tanpa login: buka antrean & setujui reservasi",
+            "kategori": "Role tanpa izin",
+            "kondisi": "GET /reservasi dan PATCH status tanpa sesi admin",
+            "expected": "401 UNAUTHENTICATED untuk keduanya; status tetap",
+            "aktual": "GET 401 UNAUTHENTICATED; PATCH 401 UNAUTHENTICATED; status SKR-261102-02: Pending Approval",
+            "lulus": true
+        },
+        {
+            "id": "T13",
+            "skenario": "Pengguna membatalkan reservasi milik orang lain",
+            "kategori": "Role tanpa izin",
+            "kondisi": "PATCH SKR-261102-02 {status: Dibatalkan, no_whatsapp: 085700001111 (bukan pemilik)}",
+            "expected": "403; status tetap Pending Approval",
+            "aktual": "403 FORBIDDEN \"Nomor WhatsApp tidak cocok dengan Kode Reservasi ini.\"; status: Pending Approval",
+            "lulus": true
+        },
+        {
+            "id": "T14",
+            "skenario": "Transisi status ilegal: Disetujui → Ditolak (admin) dan Disetujui → Dibatalkan (pemesan)",
+            "kategori": "Transisi ilegal",
+            "kondisi": "Reservasi SKR-261102-01 sudah Disetujui",
+            "expected": "409 TRANSISI_ILEGAL untuk keduanya; status tetap Disetujui; slot tetap Terisi",
+            "aktual": "admin 409 TRANSISI_ILEGAL; pemesan 409 TRANSISI_ILEGAL \"Reservasi berstatus Disetujui tidak dapat diubah menjadi Dibatalkan.\"; status: Disetujui; slot 19:00=Terisi",
+            "lulus": true
+        },
+        {
+            "id": "T15",
+            "skenario": "Hapus reservasi yang masih aktif (Pending Approval)",
+            "kategori": "Transisi ilegal",
+            "kondisi": "Pengelola: DELETE /reservasi/SKR-261102-02",
+            "expected": "409 TIDAK_BOLEH_DIHAPUS; data tetap",
+            "aktual": "409 TIDAK_BOLEH_DIHAPUS; status: Pending Approval",
+            "lulus": true
+        },
+        {
+            "id": "T16",
+            "skenario": "Dua pengguna menahan slot yang sama bersamaan",
+            "kategori": "Konflik",
+            "kondisi": "2 request POST /slot/lock bersamaan untuk Basket C 2026-11-07 17:00",
+            "expected": "Satu 201, satu 409 SLOT_TIDAK_TERSEDIA; slot hanya dikunci satu token",
+            "aktual": "status 201 & 409; kode error: -/SLOT_TIDAK_TERSEDIA",
+            "lulus": true
+        },
+        {
+            "id": "T17",
+            "skenario": "Kirim setelah waktu penahanan 10 menit habis",
+            "kategori": "Konflik",
+            "kondisi": "Lock dibuat lalu lock_sampai diundur ke 1 menit lalu (simulasi menunggu > 10 menit)",
+            "expected": "409 LOCK_TIDAK_VALID; tidak ada reservasi tersimpan; slot kembali Tersedia",
+            "aktual": "409 LOCK_TIDAK_VALID; jumlah data 5→5; slot 09:00=Tersedia",
+            "lulus": true
+        },
+        {
+            "id": "T18",
+            "skenario": "Double submit: 2 request bersamaan + 1 kirim ulang dengan request_id sama",
+            "kategori": "Double submit",
+            "kondisi": "request_id \"uji-t18-double-01\" dikirim 3 kali",
+            "expected": "Hanya 1 reservasi tersimpan; request berikutnya 200 dengan kode yang sama (atau 409 bila bersamaan persis)",
+            "aktual": "status bersamaan 200 & 201; kirim ulang 200; kode unik: SKR-261102-06; jumlah data 5→6",
+            "lulus": true
+        },
+        {
+            "id": "T19",
+            "skenario": "Status berubah oleh request bersamaan (pengelola Setujui, petugas Tolak)",
+            "kategori": "Konflik",
+            "kondisi": "Reservasi SKR-261102-07 Pending; 2 PATCH bersamaan",
+            "expected": "Tepat satu 200, satu 409; status akhir dan status slot konsisten",
+            "aktual": "status 200 & 409; status akhir Disetujui; slot Terisi",
+            "lulus": true
+        },
+        {
+            "id": "T20",
+            "skenario": "Search (huruf besar/kecil), filter status, sort, pagination, parameter ilegal",
+            "kategori": "Search/filter/sort",
+            "kondisi": "q=ANDI; status=Ditolak sort dibuat_pada desc; per_page=2&page=2 sort kode; sort berisi SQL; q berisi kutip SQL",
+            "expected": "q menemukan \"Andi Pratama\" & \"Andika Saputra\"; filter hanya Ditolak; page 2 berisi 2 data berurutan kode; sort ilegal 422; q SQL diperlakukan teks biasa (200, kosong)",
+            "aktual": "q: 200 → Andi Pratama, Andika Saputra; filter: 200 → Ditolak; page2: 200 → SKR-261102-04, SKR-261102-05 (total 6, 3 hal); sort ilegal: 422 VALIDATION_ERROR (sort, order); q SQL: 200 total 0",
+            "lulus": true
+        },
+        {
+            "id": "T21",
+            "skenario": "Admin menolak tanpa alasan",
+            "kategori": "Input salah",
+            "kondisi": "PATCH SKR-261102-02 {status: Ditolak, alasan_tolak: \"  \"}",
+            "expected": "422; field alasan_tolak wajib; status tetap Pending (BR-09)",
+            "aktual": "422 VALIDATION_ERROR (Alasan penolakan wajib diisi.); status: Pending Approval",
+            "lulus": true
+        },
+        {
+            "id": "T22",
+            "skenario": "Update oleh pemesan: batalkan reservasi sendiri yang masih Pending",
+            "kategori": "CRUD valid",
+            "kondisi": "PATCH SKR-261102-05 {status: Dibatalkan, no_whatsapp: 085700001111 (pemilik)}",
+            "expected": "200; status Dibatalkan; slot kembali Tersedia (BR-16)",
+            "aktual": "200; status Dibatalkan; slot 20:00=Tersedia; pesan \"Reservasi dibatalkan. Slot dikembalikan menjadi Tersedia.\"",
+            "lulus": true
+        },
+        {
+            "id": "T23",
+            "skenario": "Admin login tetapi request tanpa token CSRF",
+            "kategori": "Role tanpa izin",
+            "kondisi": "PATCH SKR-261102-02 tanpa header X-CSRF-Token",
+            "expected": "403 CSRF_TIDAK_VALID; status tetap",
+            "aktual": "403 CSRF_TIDAK_VALID; status: Pending Approval",
+            "lulus": true
+        },
+        {
+            "id": "T24",
+            "skenario": "JSON rusak, endpoint tidak ada, metode tidak didukung",
+            "kategori": "Gangguan API",
+            "kondisi": "Body JSON terpotong; GET /tidak-ada; PUT /reservasi",
+            "expected": "400 BAD_REQUEST, 404 NOT_FOUND, 405 METHOD_NOT_ALLOWED — semuanya JSON dengan pola error yang sama",
+            "aktual": "400 BAD_REQUEST; 404 NOT_FOUND; 405 METHOD_NOT_ALLOWED",
+            "lulus": true
+        },
+        {
+            "id": "T25",
+            "skenario": "Aturan domain tanggal & jam: kemarin, > 30 hari, melewati jam tutup, lapangan nonaktif",
+            "kategori": "Input salah",
+            "kondisi": "tanggal 2026-11-01; tanggal 2026-12-03; Voli D 20:00 durasi 2 (tutup 21:00); lapangan id 5 nonaktif",
+            "expected": "422, 422, 422, 404 dengan pesan yang menjelaskan",
+            "aktual": "422 (Tanggal sudah lewat. Pilih hari ini atau tanggal berikutnya.); 422 (Reservasi paling jauh 30 hari ke depan.); 422 (Durasi melewati jam tutup 21:00.); 404 NOT_FOUND",
+            "lulus": true
+        },
+        {
+            "id": "T26",
+            "skenario": "Ubah durasi 1 → 2 jam saat jam berikutnya sudah ditahan orang lain",
+            "kategori": "Konflik",
+            "kondisi": "Pengguna A menahan 18:00; pengguna B menahan 19:00; A minta 18:00–20:00 dengan ganti_token",
+            "expected": "409 SLOT_TIDAK_TERSEDIA + maks_durasi_tersedia 1; kunci lama A (18:00) tetap berlaku (transaksi dibatalkan, tidak ada perubahan parsial)",
+            "aktual": "409 SLOT_TIDAK_TERSEDIA \"Hanya 1 jam berurutan yang masih tersedia mulai pukul 18:00.\"; maks 1; token 18:00 masih milik A: ya",
+            "lulus": true
+        },
+        {
+            "id": "T27",
+            "skenario": "Durasi 0, durasi 4 jam, durasi teks, dan jam tidak bulat",
+            "kategori": "Input salah",
+            "kondisi": "POST /slot/lock durasi_jam 0 / 4 / \"dua\", jam_mulai 12:30",
+            "expected": "422 dengan pesan batas nilai (1–3 jam) dan format jam; tidak ada slot yang terkunci",
+            "aktual": "durasi 0: 422 (Durasi harus antara 1 dan 3.); durasi 4: 422; teks + 12:30: 422 (jam_mulai, durasi_jam); slot terkunci: 0",
+            "lulus": true
+        }
+    ]
+}

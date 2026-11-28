@@ -1,0 +1,29 @@
+POST /reservasi
+{"lock_token":"2c6d9b7ffacd6b60585d77f82edf3aa6","nama_pemesan":"Bima Aryasatya","no_whatsapp":"081355557777","request_id":"contoh-create-0001"}
+
+HTTP 200
+{
+    "data": {
+        "kode_reservasi": "SKR-261102-06",
+        "status": "Pending Approval",
+        "nama_pemesan": "Bima Aryasatya",
+        "no_whatsapp": "081355557777",
+        "lapangan": {
+            "id_lapangan": 1,
+            "nama_lapangan": "Lapangan Futsal A",
+            "jenis_olahraga": "Futsal"
+        },
+        "tanggal": "2026-11-06",
+        "jam_mulai": "19:00",
+        "jam_selesai": "21:00",
+        "durasi_jam": 2,
+        "total_harga": 200000,
+        "catatan": "Main futsal kelas",
+        "alasan_tolak": null,
+        "dibuat_pada": "2026-11-02 20:19:49",
+        "diverifikasi_pada": null,
+        "dibatalkan_pada": null,
+        "dapat_dibatalkan": true
+    },
+    "message": "Reservasi ini sudah tercatat sebelumnya. Tidak ada data ganda yang dibuat."
+}

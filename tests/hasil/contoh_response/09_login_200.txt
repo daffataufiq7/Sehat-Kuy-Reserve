@@ -1,0 +1,13 @@
+POST /auth/login
+{"username":"admin","password":"sehatkuy"}
+
+HTTP 200
+{
+    "data": {
+        "nama": "Pengelola Lapangan",
+        "username": "admin",
+        "role": "pengelola",
+        "csrf_token": "3c98319f92516ce9b7ff5a15b5b46c52"
+    },
+    "message": "Login berhasil."
+}

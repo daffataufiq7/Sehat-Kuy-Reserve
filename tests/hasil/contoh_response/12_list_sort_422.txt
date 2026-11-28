@@ -1,0 +1,13 @@
+GET /reservasi?sort=harga&order=acak
+
+HTTP 422
+{
+    "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Periksa kembali data yang diisi.",
+        "fields": {
+            "sort": "Sort tidak dikenal. Pilihan: tanggal_main, dibuat_pada, kode_reservasi, nama_pemesan.",
+            "order": "Urutan tidak dikenal. Pilihan: asc, desc."
+        }
+    }
+}

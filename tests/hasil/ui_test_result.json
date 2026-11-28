@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "dijalankan_pada": "2026-11-02 23:31:40",
+    "base_url": "http://127.0.0.1:8000/",
+    "lulus": 11,
+    "total": 11
+  },
+  "hasil": [
+    {
+      "id": "T29",
+      "skenario": "Loading state saat daftar lapangan dimuat (respons API ditahan ±1,5 detik)",
+      "kategori": "State UI",
+      "langkah": "Buka P01 dengan respons /lapangan ditahan ±1,5 detik",
+      "expected": "Indikator 'Memuat daftar lapangan…' tampil, lalu diganti kartu lapangan",
+      "aktual": "loading terlihat: True; teks: 'Memuat… Memuat daftar lapangan…'; kartu setelah selesai: 4",
+      "lulus": true,
+      "bukti": "ui/T29_loading_P01.png"
+    },
+    {
+      "id": "T30",
+      "skenario": "Gangguan API (koneksi gagal) lalu pulih dengan Coba Lagi",
+      "kategori": "Gangguan API",
+      "langkah": "Blokir request /lapangan → klik Coba Lagi setelah koneksi pulih",
+      "expected": "Error state + pesan aman + tombol Coba Lagi; setelah dicoba lagi data tampil",
+      "aktual": "pesan: 'Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.'; kartu setelah Coba Lagi: 4",
+      "lulus": true,
+      "bukti": "ui/T30_error_P01.png, ui/T30_pulih_P01.png"
+    },
+    {
+      "id": "T31",
+      "skenario": "Input salah di form reservasi (validasi klien lalu validasi server 422)",
+      "kategori": "Input salah",
+      "langkah": "Nama 'An' + WA '0812' → Kirim; lalu nama 'Andi 123' → Kirim",
+      "expected": "Pesan di bawah field; data tidak terkirim; pesan server tampil di field yang sama",
+      "aktual": "field error (klien): 2; pesan server: 'Nama hanya boleh berisi huruf dan spasi.'; jumlah data terjaga",
+      "lulus": true,
+      "bukti": "ui/T31_validasi_client_P03.png, ui/T31_validasi_server_P03.png"
+    },
+    {
+      "id": "T32",
+      "skenario": "Create dari UI: pilih slot → ubah durasi 2 jam → kirim → konfirmasi → riwayat",
+      "kategori": "CRUD valid",
+      "langkah": "Futsal A 2026-11-07, data valid auto-filled",
+      "expected": "P04 menampilkan Kode Reservasi + Pending Approval + toast sukses; P05 menampilkan reservasi baru",
+      "aktual": "kode SKR-261102-06; toast 'Reservasi terkirim…'; badge di P05: Pending Approval",
+      "lulus": true,
+      "bukti": "ui/T32_form_terisi_P03.png, ui/T32_sukses_P04.png, ui/T32_riwayat_P05.png"
+    },
+    {
+      "id": "T33",
+      "skenario": "Double submit dari UI: tombol Kirim diklik 3 kali cepat",
+      "kategori": "Double submit",
+      "langkah": "Tiga klik beruntun pada Kirim Reservasi",
+      "expected": "Tombol berubah 'Memproses…' dan nonaktif; hanya satu reservasi tersimpan",
+      "aktual": "label tombol saat proses: 'Memproses…'; hanya 1 reservasi tersimpan",
+      "lulus": true,
+      "bukti": "ui/T33_double_submit_P04.png"
+    },
+    {
+      "id": "T34",
+      "skenario": "Slot tidak lagi ditahan saat Kirim (simulasi lewat 10 menit)",
+      "kategori": "Konflik",
+      "langkah": "Isi form → kunci di database dikedaluwarsakan → Kirim",
+      "expected": "Banner + 'Pilih Slot Lain', timer 'Dilepas', isian tetap, tidak ada data tersimpan",
+      "aktual": "banner 'Slot tidak lagi ditahan…'; timer Dilepas; nama tetap Fajri Rahmanto",
+      "lulus": true,
+      "bukti": "ui/T34_konflik_P03.png"
+    },
+    {
+      "id": "T35",
+      "skenario": "Admin: pencarian tanpa hasil (empty state) lalu search + filter + sort",
+      "kategori": "Search/filter/sort",
+      "langkah": "q=zzzz → Reset filter → q=fajri, status semua, sort waktu dibuat turun",
+      "expected": "Empty state 'Belum ada reservasi yang cocok' + Reset filter; hasil 'fajri' tampil; parameter tersimpan di URL",
+      "aktual": "empty: 'Belum ada reservasi yang cocok'; baris hasil 'fajri': >= 1; URL q=fajri&sort=dibuat_pada",
+      "lulus": true,
+      "bukti": "ui/T35_empty_P07.png, ui/T35_search_sort_P07.png"
+    },
+    {
+      "id": "T36",
+      "skenario": "Admin menolak reservasi: alasan terlalu pendek lalu alasan valid",
+      "kategori": "Business rule",
+      "langkah": "P08 SKR-261102-13 → Tolak → alasan 'penuh' → alasan 40 karakter",
+      "expected": "Dialog menahan alasan < 10 karakter; setelah valid status Ditolak + toast",
+      "aktual": "pesan dialog: 'Alasan minimal 10 karakter'; status reservasi berhasil diubah ke Ditolak",
+      "lulus": true,
+      "bukti": "ui/T36_dialog_alasan_P08.png, ui/T36_ditolak_P08.png"
+    },
+    {
+      "id": "T37",
+      "skenario": "Role access di UI: tombol Arsipkan hanya untuk pengelola",
+      "kategori": "Role access",
+      "langkah": "Buka SKR-261102-13 (Ditolak) sebagai pengelola, lalu sebagai petugas",
+      "expected": "Pengelola melihat Arsipkan; petugas tidak, diganti keterangan",
+      "aktual": "tombol arsipkan petugas: 0; keterangan izin pengelola aktif",
+      "lulus": true,
+      "bukti": "ui/T37_petugas_P08.png"
+    },
+    {
+      "id": "T38",
+      "skenario": "Pemesan membatalkan reservasi Pending dari Riwayat Reservasi",
+      "kategori": "CRUD valid",
+      "langkah": "P05 → Batalkan SKR-261102-01 → konfirmasi",
+      "expected": "Dialog konfirmasi; status berubah Dibatalkan; tombol Batalkan hilang",
+      "aktual": "status reservasi berhasil dibatalkan; tombol batalkan hilang",
+      "lulus": true,
+      "bukti": "ui/T38_dibatalkan_P05.png"
+    },
+    {
+      "id": "T39",
+      "skenario": "Tampilan mobile 390 px tanpa horizontal scroll (NFR-01)",
+      "kategori": "Responsive",
+      "langkah": "Viewport 390×844: P02, P05, P07",
+      "expected": "Lebar halaman = 390 px; tabel antrean menjadi kartu",
+      "aktual": "scrollWidth P02=390, P05=390, P07=390",
+      "lulus": true,
+      "bukti": "ui/T39_mobile_P02.png, ui/T39_mobile_P05.png, ui/T39_mobile_P07.png"
+    }
+  ]
+}

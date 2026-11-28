@@ -1,0 +1,10 @@
+PATCH /reservasi/SKR-261102-01/status
+{"status":"Dibatalkan","no_whatsapp":"089900001111"}
+
+HTTP 403
+{
+    "error": {
+        "code": "FORBIDDEN",
+        "message": "Nomor WhatsApp tidak cocok dengan Kode Reservasi ini."
+    }
+}

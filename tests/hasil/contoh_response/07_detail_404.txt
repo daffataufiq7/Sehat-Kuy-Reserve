@@ -1,0 +1,9 @@
+GET /reservasi/SKR-000101-99?no_whatsapp=081355557777
+
+HTTP 404
+{
+    "error": {
+        "code": "NOT_FOUND",
+        "message": "Reservasi tidak ditemukan."
+    }
+}

@@ -1,0 +1,10 @@
+DELETE /reservasi/SKR-261102-03
+
+HTTP 200
+{
+    "data": {
+        "kode_reservasi": "SKR-261102-03",
+        "dihapus_pada": "2026-11-02 20:19:50"
+    },
+    "message": "Reservasi diarsipkan. Data tetap tersimpan untuk audit."
+}

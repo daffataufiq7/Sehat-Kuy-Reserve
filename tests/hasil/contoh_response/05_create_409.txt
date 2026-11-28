@@ -1,0 +1,10 @@
+POST /reservasi
+{"lock_token":"2c6d9b7ffacd6b60585d77f82edf3aa6","nama_pemesan":"Bima Aryasatya","no_whatsapp":"081355557777"}
+
+HTTP 409
+{
+    "error": {
+        "code": "LOCK_TIDAK_VALID",
+        "message": "Waktu penahanan slot sudah habis atau slot sudah dipesan pengguna lain. Pilih slot lagi."
+    }
+}

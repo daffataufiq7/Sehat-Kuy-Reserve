@@ -1,0 +1,9 @@
+GET /reservasi
+
+HTTP 401
+{
+    "error": {
+        "code": "UNAUTHENTICATED",
+        "message": "Silakan login sebagai admin terlebih dahulu."
+    }
+}
