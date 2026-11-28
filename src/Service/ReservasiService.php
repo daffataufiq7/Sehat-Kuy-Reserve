@@ -124,6 +124,14 @@ final class ReservasiService
         return ['items' => array_map([$this, 'publik'], $this->repo->listByWhatsapp($in['no_whatsapp'])), 'no_whatsapp' => $in['no_whatsapp']];
     }
 
+    /** Riwayat akun yang sedang login. Nomor WhatsApp diambil dari sesi server, bukan dari klien. */
+    public function riwayatAkun(): array
+    {
+        Auth::startSession();
+        $user = $_SESSION['user'] ?? throw ApiException::unauthenticated('Silakan masuk untuk melihat riwayat reservasi.');
+        return array_map([$this, 'publik'], $this->repo->listByWhatsapp($user['no_whatsapp']));
+    }
+
     public function detail(string $kode, array $query): array
     {
         $kode = $this->validKode($kode);

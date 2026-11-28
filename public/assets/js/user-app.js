@@ -13,6 +13,7 @@ const store = {
 };
 let cleanup = null; // timer halaman aktif
 let currentUser = store.get('skr_user') || null;
+let tujuanLogin = '#/'; // halaman yang dibuka setelah login berhasil
 
 const KELOMPOK_MEMBERS = [
   { nama: 'Fajri Rahmanto', username: 'fajri', email: 'fajri@gmail.com', no_whatsapp: '081234567890' },
@@ -23,6 +24,9 @@ const KELOMPOK_MEMBERS = [
 function updateUserNav() {
   const slot = document.getElementById('user-nav-slot');
   if (!slot) return;
+  // Menu Riwayat hanya tampil bila sudah login
+  const menuRiwayat = document.querySelector('[data-nav="riwayat"]');
+  if (menuRiwayat) menuRiwayat.style.display = currentUser ? '' : 'none';
   if (!currentUser) {
     slot.replaceChildren(el('a', { class: 'btn-user-login', href: '#/login', text: '👤 Masuk' }));
   } else {
@@ -49,7 +53,8 @@ async function handleLogout() {
   store.del('skr_user');
   updateUserNav();
   toast('info', 'Anda telah keluar dari akun pengguna.');
-  go('#/');
+  if (location.hash === '' || location.hash === '#/') route(); // sudah di beranda: gambar ulang
+  else go('#/');
 }
 
 function showUserLoginModal(onSuccess) {
@@ -147,7 +152,8 @@ function pageLogin() {
         store.set('skr_user', currentUser);
         updateUserNav();
         toast('success', `Login berhasil! Selamat datang, ${currentUser.nama}.`);
-        go('#/');
+        go(tujuanLogin);
+        tujuanLogin = '#/';
       } catch (e) {
         toast('error', e.message || 'Login gagal.');
       }
@@ -208,16 +214,44 @@ function field(name, label, { type = 'text', required = false, help = '', attrs 
     input, help ? el('span', { class: 'help', text: help }) : null, el('span', { class: 'err', 'aria-live': 'polite' }));
 }
 
+let halamanAktif = null; // nama halaman yang sedang tampil
+let urutanRender = 0;
+let pilihanJadwal = null; // nomor lapangan & durasi terakhir, agar tidak ter-reset saat ganti tanggal
+
+// Di halaman yang sama (ganti filter/venue/tanggal) konten lama dibiarkan tampil sampai konten baru siap,
+// sehingga layar tidak berkedip dan posisi gulir tidak berubah.
+async function tampilkan(halaman, render) {
+  const urutan = ++urutanRender;
+  const samaHalaman = halaman === halamanAktif;
+  halamanAktif = halaman;
+  if (!samaHalaman) {
+    window.scrollTo(0, 0);
+    return render(app);
+  }
+  const root = el('div');
+  await render(root);
+  if (urutan === urutanRender) app.replaceChildren(...root.childNodes);
+}
+
 async function route() {
   if (cleanup) { cleanup(); cleanup = null; }
   updateUserNav();
   const { parts, query } = parseHash();
+  if (parts[0] === 'jadwal') {
+    setNav('jadwal');
+    return tampilkan('jadwal', (root) => pageJadwal(parts[1] ? Number(parts[1]) : null, query.tanggal, root));
+  }
+  if (parts.length === 0) {
+    setNav('beranda');
+    return tampilkan('beranda', (root) => pageBeranda(query.jenis || '', root));
+  }
+  halamanAktif = parts[0];
+  urutanRender++;
   window.scrollTo(0, 0);
   if (parts[0] === 'login') { setNav(''); return pageLogin(); }
-  if (parts[0] === 'jadwal') { setNav('jadwal'); return pageJadwal(parts[1] ? Number(parts[1]) : null, query.tanggal); }
   if (parts[0] === 'reservasi') { setNav('jadwal'); return pageForm(); }
   if (parts[0] === 'konfirmasi') { setNav(''); return pageKonfirmasi(decodeURIComponent(parts[1] || '')); }
-  if (parts[0] === 'riwayat') { setNav('riwayat'); return pageRiwayat(query); }
+  if (parts[0] === 'riwayat') { setNav('riwayat'); return pageRiwayat(); }
   setNav('beranda');
   return pageBeranda(query.jenis || '');
 }
@@ -283,17 +317,17 @@ function getVenueName(nama) {
 }
 
 // ================================================================= P01 Beranda & Daftar Lapangan
-async function pageBeranda(jenis) {
+async function pageBeranda(jenis, root = app) {
   const list = el('div', { class: 'grid grid-3', id: 'daftar-lapangan' });
   const chips = el('div', { class: 'chips', role: 'group', 'aria-label': 'Filter jenis olahraga' });
-  app.replaceChildren(
+  root.replaceChildren(
     el('section', { class: 'card hero-card' },
       el('p', { class: 'meta-line', text: '⚡ PLATFORM BOOKING GOR & VENUE OLAHRAGA TERPADU' }),
       el('h1', { text: 'Sewa Lapangan & GOR Olahraga Favoritmu Jadi Lebih Mudah' }),
       el('p', { class: 'muted', text: 'Platform reservasi gelanggang olahraga terpadu. Pilih venue GOR mitra di sekitarmu, tentukan nomor lapangan, cek ketersediaan slot jam secara langsung, dan amankan reservasi tanpa ribet chat WhatsApp!' }),
       el('div', { style: 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;' },
         el('a', { class: 'btn btn-primary', href: '#/jadwal', text: 'Cek Jadwal' }),
-        el('a', { class: 'btn btn-secondary', href: '#/riwayat', text: 'Cek Riwayat Reservasi' })),
+        currentUser ? el('a', { class: 'btn btn-secondary', href: '#/riwayat', text: 'Cek Riwayat Reservasi' }) : null),
       el('div', { class: 'platform-features' },
         el('span', { class: 'platform-pill', text: '🏢 Mitra GOR Terverifikasi' }),
         el('span', { class: 'platform-pill', text: '⚡ Slot Real-Time (Anti Bentrok)' }),
@@ -362,13 +396,13 @@ async function pageBeranda(jenis) {
 }
 
 // ================================================================= P02 Detail Lapangan & Jadwal Slot
-async function pageJadwal(idLapangan, tanggalParam) {
+async function pageJadwal(idLapangan, tanggalParam, root = app) {
   const today = new Date();
   const tanggal = tanggalParam || isoDate(today);
   const head = el('div');
   const slotBox = el('div', { id: 'slot-box' });
   const ringkas = el('aside', { class: 'card summary', 'aria-live': 'polite' });
-  app.replaceChildren(
+  root.replaceChildren(
     el('div', { class: 'crumb' }, el('a', { href: '#/', text: 'Beranda' }), ' › Jadwal Lapangan'),
     head,
     el('div', { class: 'two-col' }, el('section', { class: 'card' }, slotBox), ringkas));
@@ -390,8 +424,10 @@ async function pageJadwal(idLapangan, tanggalParam) {
 
   // Daftar nomor lapangan di venue ini (misal 10 Lapangan untuk GOR Badminton)
   const subCourts = getSubCourts(lap);
-  let selectedCourt = subCourts[0];
-  let durasiPilihan = 1; // Pilihan durasi: 1, 2, atau 3 jam langsung
+  const sebelumnya = pilihanJadwal && pilihanJadwal.idLapangan === lap.id_lapangan ? pilihanJadwal : null;
+  let selectedCourt = subCourts.find((c) => sebelumnya && c.no === sebelumnya.courtNo) || subCourts[0];
+  let durasiPilihan = pilihanJadwal ? pilihanJadwal.durasi : 1; // Pilihan durasi: 1, 2, atau 3 jam langsung
+  const ingatPilihan = () => { pilihanJadwal = { idLapangan: lap.id_lapangan, courtNo: selectedCourt.no, durasi: durasiPilihan }; };
   let dipilih = null; // { jam_mulai, jam_selesai, durasi_jam, slots }
   let currentSlots = [];
 
@@ -409,6 +445,7 @@ async function pageJadwal(idLapangan, tanggalParam) {
         'data-durasi': String(n),
         onclick: () => {
           durasiPilihan = n;
+          ingatPilihan();
           updateDurasiPills();
           if (dipilih) {
             applySlotRange(dipilih.jam_mulai, n);
@@ -450,6 +487,7 @@ async function pageJadwal(idLapangan, tanggalParam) {
       slots: range
     };
     durasiPilihan = durasi;
+    ingatPilihan();
     updateDurasiPills();
 
     // Perbarui highlight pada semua tombol slot di DOM
@@ -511,39 +549,40 @@ async function pageJadwal(idLapangan, tanggalParam) {
   // Subcourt Grid Container
   const subcourtCards = el('div', { class: 'subcourt-grid', role: 'radiogroup', 'aria-label': `Nomor Lapangan di ${venueName}` });
 
+  // Kartu dibuat sekali saja; saat dipilih hanya penandanya yang diperbarui (tidak digambar ulang)
+  const kartuLapangan = subCourts.map((court) => el('button', {
+    class: 'subcourt-card',
+    type: 'button',
+    role: 'radio',
+    onclick: () => {
+      if (selectedCourt.no !== court.no) {
+        selectedCourt = court;
+        ingatPilihan();
+        gantiLapangan();
+      }
+    }
+  },
+    el('div', { class: 'subcourt-card-top' },
+      el('span', { class: 'subcourt-num', text: `${icon} ${court.name}` }),
+      el('span', { class: 'subcourt-tag', text: court.tag || 'Standard' })
+    ),
+    el('div', { class: 'subcourt-type', text: court.type }),
+    el('div', { class: 'subcourt-spec', text: court.spec }),
+    el('div', { class: 'subcourt-card-footer' },
+      el('span', { class: 'subcourt-status' }),
+      el('span', { class: 'muted', text: `${rupiah(lap.harga_per_jam)}/jam` })
+    )
+  ));
   const renderSubcourts = () => {
-    subcourtCards.replaceChildren(...subCourts.map((court) => {
-      const isSelected = court.no === selectedCourt.no;
-      return el('button', {
-        class: `subcourt-card ${isSelected ? 'active' : ''}`,
-        type: 'button',
-        'aria-checked': String(isSelected),
-        role: 'radio',
-        onclick: () => {
-          if (selectedCourt.no !== court.no) {
-            selectedCourt = court;
-            dipilih = null;
-            renderSubcourts();
-            renderRingkas();
-            loadSlots();
-          }
-        }
-      },
-        el('div', { class: 'subcourt-card-top' },
-          el('span', { class: 'subcourt-num', text: `${icon} ${court.name}` }),
-          el('span', { class: 'subcourt-tag', text: court.tag || 'Standard' })
-        ),
-        el('div', { class: 'subcourt-type', text: court.type }),
-        el('div', { class: 'subcourt-spec', text: court.spec }),
-        el('div', { class: 'subcourt-card-footer' },
-          el('span', { class: 'subcourt-status', text: isSelected ? '✓ Lapangan Terpilih' : '🟢 Tersedia · Cek Jam' }),
-          el('span', { class: 'muted', text: `${rupiah(lap.harga_per_jam)}/jam` })
-        )
-      );
-    }));
+    kartuLapangan.forEach((kartu, i) => {
+      const isSelected = subCourts[i].no === selectedCourt.no;
+      kartu.classList.toggle('active', isSelected);
+      kartu.setAttribute('aria-checked', String(isSelected));
+      kartu.querySelector('.subcourt-status').textContent = isSelected ? '✓ Lapangan Terpilih' : '🟢 Tersedia · Cek Jam';
+    });
   };
+  subcourtCards.append(...kartuLapangan);
   renderSubcourts();
-
   const subcourtSection = el('div', { class: 'subcourt-section' },
     el('div', { class: 'subcourt-header' },
       el('div', {},
@@ -570,7 +609,8 @@ async function pageJadwal(idLapangan, tanggalParam) {
   const maxDate = new Date(today); maxDate.setDate(maxDate.getDate() + 30);
   const pickDate = el('input', {
     type: 'date', id: 'f-tanggal', name: 'tanggal', value: tanggal, min: isoDate(today), max: isoDate(maxDate),
-    onchange: (e) => e.target.value && go(`#/jadwal/${lap.id_lapangan}?tanggal=${e.target.value}`)
+    // Saat tanggal diketik manual, nilai sementara (mis. tahun 0002) diabaikan
+    onchange: (e) => { const v = e.target.value; if (v && v >= e.target.min && v <= e.target.max) go(`#/jadwal/${lap.id_lapangan}?tanggal=${v}`); }
   });
 
   const dateSection = el('div', { class: 'date-picker-section', style: 'margin-top:20px;' },
@@ -610,34 +650,62 @@ async function pageJadwal(idLapangan, tanggalParam) {
   );
 
   const lanjut = el('button', { class: 'btn btn-primary btn-block', type: 'button', disabled: true, text: 'Lanjut Reservasi', id: 'btn-lanjut' });
+  // Ringkasan dibuat sekali; saat pilihan berubah hanya teksnya yang diganti (foto & tombol tidak dibuat ulang)
+  const isiLapangan = el('dd', { class: 'dua-baris' });
+  const isiSpek = el('dd', { class: 'dua-baris', style: 'font-size:12px;color:var(--muted);' });
+  const isiJam = el('dd');
+  const isiTotal = el('dd', { class: 'price', style: 'margin:0;color:var(--pitch-dark)' });
+  const catatanTahan = el('p', { class: 'muted', style: 'font-size:13px;margin:10px 0 0;line-height:1.4' });
+  ringkas.replaceChildren(
+    el('div', { class: 'summary-head' },
+      el('div', { class: 'summary-thumb-wrap' },
+        el('img', { src: photo, alt: venueName, class: 'summary-thumb-img' })
+      ),
+      el('div', {},
+        el('h3', { text: 'Ringkasan Booking' }),
+        el('div', { class: 'muted', style: 'font-size:13px', text: `${icon} ${venueName}` })
+      )
+    ),
+    el('dl', {},
+      el('dt', { text: 'Venue / GOR' }), el('dd', { text: venueName }),
+      el('dt', { text: 'Nomor Lapangan' }), isiLapangan,
+      el('dt', { text: 'Spesifikasi' }), isiSpek,
+      el('dt', { text: 'Tanggal' }), el('dd', { text: tanggalID(tanggal) }),
+      el('dt', { text: 'Jam Main' }), isiJam,
+      el('dt', { text: 'Tarif / Jam' }), el('dd', { text: rupiah(lap.harga_per_jam) }),
+      el('dt', { text: 'Estimasi Total' }), isiTotal
+    ),
+    lanjut,
+    catatanTahan
+  );
   const renderRingkas = () => {
     const dur = dipilih ? (dipilih.durasi_jam || durasiPilihan) : durasiPilihan;
-    const totalHarga = dipilih ? (lap.harga_per_jam * dur) : null;
-    ringkas.replaceChildren(
-      el('div', { class: 'summary-head' },
-        el('div', { class: 'summary-thumb-wrap' },
-          el('img', { src: photo, alt: venueName, class: 'summary-thumb-img' })
-        ),
-        el('div', {},
-          el('h3', { text: 'Ringkasan Booking' }),
-          el('div', { class: 'muted', style: 'font-size:13px', text: `${icon} ${venueName}` })
-        )
-      ),
-      el('dl', {},
-        el('dt', { text: 'Venue / GOR' }), el('dd', { text: venueName }),
-        el('dt', { text: 'Nomor Lapangan' }), el('dd', { text: `${selectedCourt.name} (${selectedCourt.type})` }),
-        el('dt', { text: 'Spesifikasi' }), el('dd', { style: 'font-size:12px;color:var(--muted);', text: selectedCourt.spec }),
-        el('dt', { text: 'Tanggal' }), el('dd', { text: tanggalID(tanggal) }),
-        el('dt', { text: 'Jam Main' }), el('dd', { text: dipilih ? `${dipilih.jam_mulai}–${dipilih.jam_selesai} (${dur} Jam)` : `Belum dipilih (${durasiPilihan} Jam)` }),
-        el('dt', { text: 'Tarif / Jam' }), el('dd', { text: rupiah(lap.harga_per_jam) }),
-        el('dt', { text: 'Estimasi Total' }), el('dd', { class: 'price', style: 'margin:0;color:var(--pitch-dark)', text: totalHarga ? rupiah(totalHarga) : '–' })
-      ),
-      lanjut,
-      el('p', { class: 'muted', style: 'font-size:13px;margin:10px 0 0;line-height:1.4', text: `🔒 Slot ${dur} jam otomatis ditahan 10 menit setelah Anda menekan tombol Lanjut Reservasi.` })
-    );
+    isiLapangan.textContent = `${selectedCourt.name} (${selectedCourt.type})`;
+    isiSpek.textContent = selectedCourt.spec;
+    isiJam.textContent = dipilih ? `${dipilih.jam_mulai}–${dipilih.jam_selesai} (${dur} Jam)` : `Belum dipilih (${durasiPilihan} Jam)`;
+    isiTotal.textContent = dipilih ? rupiah(lap.harga_per_jam * dur) : '–';
+    catatanTahan.textContent = `🔒 Slot ${dur} jam otomatis ditahan 10 menit setelah Anda menekan tombol Lanjut Reservasi.`;
     lanjut.disabled = !dipilih;
   };
 
+  const judulJam = el('h2');
+  const ketJam = el('span', { class: 'muted', style: 'font-size:13px;display:block;margin-top:2px;' });
+  const tulisJudulJam = () => {
+    judulJam.textContent = `Pilih Jam Main · ${selectedCourt.name} · ${tanggalID(tanggal)}`;
+    ketJam.textContent = `Ketersediaan slot jam untuk ${selectedCourt.name}. Pilih 1–3 jam langsung di bawah ini:`;
+  };
+
+  // Ganti nomor lapangan: jadwal venue + tanggal tetap sama, jadi tidak perlu dimuat ulang dari server
+  const gantiLapangan = () => {
+    dipilih = null;
+    slotBox.querySelectorAll('.slot').forEach((b) => {
+      b.setAttribute('aria-pressed', 'false');
+      b.classList.remove('slot-in-range');
+    });
+    renderSubcourts();
+    renderRingkas();
+    tulisJudulJam();
+  };
   const doLockAndProceed = async () => {
     const durasiKirim = dipilih.durasi_jam || durasiPilihan;
     try {
@@ -676,7 +744,9 @@ async function pageJadwal(idLapangan, tanggalParam) {
 
   const loadSlots = async () => {
     renderRingkas();
-    StateView.loading(slotBox, 'Memuat jadwal slot…');
+    // Jika jadwal sudah tampil, redupkan saja agar tinggi halaman tidak menyusut lalu melompat
+    if (slotBox.querySelector('.slots')) slotBox.inert = true;
+    else StateView.loading(slotBox, 'Memuat jadwal slot…');
     try {
       const res = await api.jadwal(lap.id_lapangan, tanggal);
       currentSlots = res.data.slot;
@@ -690,11 +760,12 @@ async function pageJadwal(idLapangan, tanggalParam) {
         class: 'slot', type: 'button', disabled: !s.dapat_dipilih, 'aria-pressed': 'false', 'data-jam': s.jam_mulai,
         onclick: () => onSlotClick(s)
       }, el('b', { text: `${s.jam_mulai}–${s.jam_selesai}` }), el('span', { text: s.status }))));
+      tulisJudulJam();
       slotBox.replaceChildren(
         el('div', { class: 'section-heading', style: 'margin-bottom:8px;' },
           el('span', { class: 'step-badge', text: 'Langkah 3' }),
-          el('h2', { text: `Pilih Jam Main · ${selectedCourt.name} · ${tanggalID(tanggal)}` }),
-          el('span', { class: 'muted', style: 'font-size:13px;display:block;margin-top:2px;', text: `Ketersediaan slot jam untuk ${selectedCourt.name} (${selectedCourt.type}). Pilih 1–3 jam langsung di bawah ini:` })
+          judulJam,
+          ketJam
         ),
         durasiWrap,
         grid,
@@ -702,6 +773,8 @@ async function pageJadwal(idLapangan, tanggalParam) {
     } catch (e) {
       if (e.status === 422) return StateView.empty(slotBox, { title: 'Tanggal tidak dapat dipilih', text: Object.values(e.fields)[0] || e.message, actionText: 'Kembali ke hari ini', onAction: () => go(`#/jadwal/${lap.id_lapangan}`) });
       StateView.error(slotBox, { message: e.message, onRetry: loadSlots });
+    } finally {
+      slotBox.inert = false;
     }
   };
   await loadSlots();
@@ -729,11 +802,12 @@ function pageForm() {
   };
   fillDurasi();
   const namaVal = saved.nama_pemesan || (currentUser ? currentUser.nama : '');
-  const waVal = saved.no_whatsapp || (currentUser ? currentUser.no_whatsapp : '');
+  // Saat login, nomor mengikuti akun agar reservasi pasti muncul di Riwayat
+  const waVal = currentUser ? currentUser.no_whatsapp : (saved.no_whatsapp || '');
   const form = el('form', { novalidate: true, id: 'form-reservasi' },
     currentUser ? el('div', { class: 'logged-in-badge-banner' }, el('span', { text: `👤 Akun Terverifikasi: ${currentUser.nama} · ${currentUser.no_whatsapp}` })) : null,
     field('nama_pemesan', 'Nama pemesan', { required: true, attrs: { autocomplete: 'name', maxlength: 60, value: namaVal } }),
-    field('no_whatsapp', 'Nomor WhatsApp', { required: true, help: 'Contoh 081234567890. Dipakai bersama Kode Reservasi untuk cek status.', attrs: { inputmode: 'tel', autocomplete: 'tel', maxlength: 16, value: waVal } }),
+    field('no_whatsapp', 'Nomor WhatsApp', { required: true, help: currentUser ? 'Mengikuti nomor akun Anda.' : 'Contoh 081234567890.', attrs: { inputmode: 'tel', autocomplete: 'tel', maxlength: 16, value: waVal, readonly: !!currentUser } }),
     field('durasi_jam', 'Durasi', { required: true, control: durasi, help: 'Pilihan mengikuti slot berurutan yang masih tersedia (maks. 3 jam).' }),
     field('catatan', 'Catatan', { control: el('textarea', { name: 'catatan', maxlength: 200, placeholder: 'Contoh: butuh rompi tim' }, saved.catatan || '') }));
   const banner = el('div', { id: 'form-banner' });
@@ -871,13 +945,13 @@ async function pageKonfirmasi(kode) {
         el('dt', { text: 'Pemesan' }), el('dd', { text: `${r.nama_pemesan} · ${r.no_whatsapp}` }),
         el('dt', { text: 'Total (bayar di lokasi)' }), el('dd', { class: 'total-price', text: rupiah(r.total_harga) }))),
       el('div', { class: 'chips confirmation-actions' },
-        el('a', { class: 'btn btn-primary', href: `#/riwayat?no_whatsapp=${encodeURIComponent(r.no_whatsapp)}&kode_reservasi=${encodeURIComponent(r.kode_reservasi)}`, text: 'Lihat Riwayat Reservasi' }),
+        el('a', { class: 'btn btn-primary', href: '#/riwayat', text: 'Lihat Riwayat Reservasi' }),
         el('a', { class: 'btn btn-secondary', href: '#/', text: 'Kembali ke Beranda' }))));
   };
   const last = store.get('skr_last');
   if (last && last.kode_reservasi === kode) render(last);
   if (!wa) {
-    if (!last) StateView.empty(box, { title: 'Detail reservasi tidak tersedia', text: 'Buka Riwayat Reservasi dan masukkan nomor WhatsApp serta Kode Reservasi Anda.', actionText: 'Buka Riwayat Reservasi', onAction: () => go('#/riwayat') });
+    if (!last) StateView.empty(box, { title: 'Detail reservasi tidak tersedia', text: 'Masuk ke akun Anda lalu buka Riwayat Reservasi.', actionText: 'Buka Riwayat Reservasi', onAction: () => go('#/riwayat') });
     return;
   }
   if (!last) StateView.loading(box, 'Memuat detail reservasi…');
@@ -889,42 +963,39 @@ async function pageKonfirmasi(kode) {
 }
 
 // ================================================================= P05 Riwayat Reservasi
-function pageRiwayat(query) {
+function pageRiwayat() {
   const hasil = el('div', { id: 'hasil-riwayat' });
-  const cari = el('button', { class: 'btn btn-primary', type: 'submit', text: 'Cari' });
-  const form = el('form', { novalidate: true, class: 'card', style: 'margin-bottom:16px' },
-    el('div', { class: 'toolbar' },
-      field('no_whatsapp', 'Nomor WhatsApp', { required: true, help: 'Nomor yang dipakai saat reservasi.', attrs: { inputmode: 'tel', value: query.no_whatsapp || store.get('skr_wa') || (currentUser ? currentUser.no_whatsapp : '') } }),
-      field('kode_reservasi', 'Kode Reservasi', { required: true, help: 'Format SKR-YYMMDD-NN.', attrs: { value: query.kode_reservasi || '', autocapitalize: 'characters' } }),
-      el('div', { class: 'field' }, el('span', { class: 'help', text: ' ' }), cari)));
   app.replaceChildren(
     el('div', { class: 'page-head' }, el('div', {}, el('h1', { text: 'Riwayat Reservasi' }),
-      el('p', { class: 'muted', style: 'margin:4px 0 0', text: 'Masukkan nomor WhatsApp dan Kode Reservasi untuk melihat semua reservasi Anda. Tidak perlu login.' }))),
-    form, hasil);
-  hasil.replaceChildren(el('p', { class: 'muted', text: 'Hasil pencarian akan tampil di sini.' }));
+      el('p', { class: 'muted', style: 'margin:4px 0 0', text: currentUser ? `Semua reservasi dengan nomor WhatsApp ${currentUser.no_whatsapp}.` : 'Riwayat hanya tersedia untuk pengguna yang sudah masuk.' }))),
+    hasil);
 
-  const cariData = async () => {
-    const fd = new FormData(form);
-    const wa = String(fd.get('no_whatsapp')).trim();
-    const kode = String(fd.get('kode_reservasi')).trim().toUpperCase();
-    clearFieldErrors(form);
-    StateView.loading(hasil, 'Mencari reservasi…');
+  const mintaLogin = () => StateView.empty(hasil, {
+    title: 'Silakan masuk terlebih dahulu', text: 'Masuk ke akun Anda untuk melihat riwayat reservasi.',
+    actionText: 'Masuk', onAction: () => { tujuanLogin = '#/riwayat'; go('#/login'); },
+  });
+  if (!currentUser) return mintaLogin();
+
+  const muat = async () => {
+    StateView.loading(hasil, 'Memuat riwayat reservasi…');
     try {
-      const res = await api.riwayat(wa, kode);
-      store.set('skr_wa', wa);
+      const res = await api.userRiwayat();
       if (!res.data.length) {
-        return StateView.empty(hasil, { title: 'Reservasi tidak ditemukan', text: 'Periksa kembali nomor WhatsApp dan Kode Reservasi, atau buat reservasi baru.', actionText: 'Cek Jadwal', onAction: () => go('#/jadwal') });
+        return StateView.empty(hasil, { title: 'Belum ada reservasi', text: 'Reservasi yang Anda buat akan muncul di sini.', actionText: 'Cek Jadwal', onAction: () => go('#/jadwal') });
       }
-      hasil.replaceChildren(el('div', { class: 'grid' }, res.data.map((r) => kartuRiwayat(r, wa, cariData))));
+      hasil.replaceChildren(el('div', { class: 'grid' }, res.data.map((r) => kartuRiwayat(r, currentUser.no_whatsapp, muat))));
     } catch (e) {
-      if (e.status === 422) { showFieldErrors(form, e.fields); return hasil.replaceChildren(el('p', { class: 'muted', text: 'Perbaiki isian di atas lalu cari lagi.' })); }
-      StateView.error(hasil, { message: e.message, onRetry: cariData });
+      if (e.status === 401) { // sesi di server sudah berakhir
+        currentUser = null;
+        store.del('skr_user');
+        updateUserNav();
+        return mintaLogin();
+      }
+      StateView.error(hasil, { message: e.message, onRetry: muat });
     }
   };
-  form.addEventListener('submit', (ev) => { ev.preventDefault(); withBusy(cari, 'Mencari…', cariData); });
-  if (query.no_whatsapp && query.kode_reservasi) withBusy(cari, 'Mencari…', cariData);
+  return muat();
 }
-
 function kartuRiwayat(r, wa, refresh) {
   const aksi = el('div', { class: 'chips' });
   if (r.status === 'Ditolak') aksi.append(el('a', { class: 'btn btn-secondary', href: `#/jadwal/${r.lapangan.id_lapangan}`, text: 'Pesan Slot Lain' }));
