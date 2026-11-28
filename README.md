@@ -48,12 +48,23 @@ Windows (Command Prompt): `set DB_DRIVER=sqlite` sebelum kedua perintah.
 
 ## Akun demo
 
+Akun admin (login di `admin.html`):
+
 | Username | Password | Role | Boleh |
 |---|---|---|---|
 | admin | sehatkuy | pengelola | lihat antrean, Setujui/Tolak, arsipkan reservasi Ditolak/Dibatalkan |
 | petugas | sehatkuy | petugas | lihat antrean, Setujui/Tolak (tidak boleh arsip) |
 
-Pengguna umum tidak punya akun. Kepemilikan reservasi dibuktikan dengan **nomor WhatsApp + Kode Reservasi**.
+Akun pengguna (login lewat tombol **Masuk**; bisa memakai username, email, atau nomor WhatsApp):
+
+| Username | Password | Nomor WhatsApp |
+|---|---|---|
+| fajri | 123456789 | 081234567890 |
+| daffa | 123456789 | 085712345678 |
+| fachry | 123456789 | 087811223344 |
+
+Jadwal lapangan bisa dilihat tanpa login. **Memesan** dan membuka **Riwayat Reservasi** wajib login. Riwayat
+menampilkan semua reservasi dengan nomor WhatsApp akun, dan nomor di form reservasi mengikuti akun.
 
 ## Endpoint ringkas (kontrak lengkap: 02_CRUD_Contract)
 
@@ -65,10 +76,12 @@ Pengguna umum tidak punya akun. Kepemilikan reservasi dibuktikan dengan **nomor 
 | **Create** reservasi | `POST /api/reservasi` | publik (butuh lock_token) |
 | **Read** list antrean | `GET /api/reservasi?q=&status=&id_lapangan=&tanggal_dari=&tanggal_sampai=&sort=&order=&page=&per_page=` | admin |
 | **Read** detail | `GET /api/reservasi/{kode}` (`?no_whatsapp=` untuk pemesan) | admin / pemesan |
-| **Read** riwayat pemesan | `GET /api/riwayat?no_whatsapp=&kode_reservasi=` | pemesan |
+| **Read** riwayat akun (dipakai halaman Riwayat) | `GET /api/user/riwayat` | pengguna login |
+| **Read** riwayat lewat kode (tidak dipakai UI) | `GET /api/riwayat?no_whatsapp=&kode_reservasi=` | pemesan |
 | **Update** status | `PATCH /api/reservasi/{kode}/status` | admin (Setujui/Tolak) · pemesan (Batalkan) |
 | **Delete** (arsip) | `DELETE /api/reservasi/{kode}` | pengelola |
-| Login / sesi / keluar | `POST /api/auth/login` · `GET /api/auth/me` · `POST /api/auth/logout` | – |
+| Login / sesi / keluar admin | `POST /api/auth/login` · `GET /api/auth/me` · `POST /api/auth/logout` | – |
+| Login / sesi / keluar pengguna | `POST /api/user/login` · `GET /api/user/me` · `POST /api/user/logout` | – |
 
 Tanpa mod_rewrite, ganti `/api/` dengan `/api/index.php/` (frontend sudah memakai bentuk ini).
 
@@ -85,6 +98,9 @@ DB_DRIVER=sqlite php database/setup.php --demo && python3 tests/ui_test.py --bas
 Uji T28 (server error 500) memerlukan server kedua yang sengaja diarahkan ke database yang tidak ada, misalnya
 `DB_DRIVER=sqlite DB_SQLITE_PATH=/tidak/ada/db.sqlite php -S 127.0.0.1:8001 -t public public/router.php`, lalu tambahkan
 `--base-broken=http://127.0.0.1:8001/api`. Tanpa opsi itu T28 dilewati.
+
+Uji UI di Windows (PowerShell): jalankan `$env:PYTHONUTF8='1'` dulu agar hasil uji bisa ditulis. Untuk memakai
+Microsoft Edge, tambahkan `--chromium "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"`.
 
 Untuk menguji di MySQL XAMPP: `php tests/api_test.php --reset --base=http://localhost/sehat-kuy-reserve/public/api/index.php`
 (skrip uji membaca konfigurasi DB yang sama dengan aplikasi).

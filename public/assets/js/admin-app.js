@@ -42,6 +42,8 @@ function handleAuth(e) {
   return false;
 }
 
+let urutanRender = 0;
+
 async function route() {
   const { parts, query } = parseHash();
   if (parts[0] === 'logout') {
@@ -63,7 +65,13 @@ async function route() {
   if (parts[0] === 'login') return pageLogin();
   if (parts[0] === 'reservasi' && parts[1]) return pageDetail(decodeURIComponent(parts[1]));
   lastAntrean = location.hash || '#/antrean';
-  return pageAntrean(query);
+  const urutan = ++urutanRender;
+  if (!app.querySelector('#hasil-antrean')) return pageAntrean(query);
+  // Ganti filter/halaman: konten lama tetap tampil sampai data baru siap (tanpa kedip & lompat)
+  const root = el('div');
+  const hashAwal = location.hash;
+  await pageAntrean(query, root);
+  if (urutan === urutanRender && location.hash === hashAwal) app.replaceChildren(...root.childNodes);
 }
 
 // ================================================================= P06 Login Admin
@@ -107,7 +115,7 @@ function pageLogin() {
 }
 
 // ================================================================= P07 Dashboard Admin – Antrean Reservasi
-async function pageAntrean(q) {
+async function pageAntrean(q, root = app) {
   const filter = { q: q.q || '', status: q.status ?? 'Pending Approval', id_lapangan: q.id_lapangan || '', tanggal_dari: q.tanggal_dari || '',
     tanggal_sampai: q.tanggal_sampai || '', sort: q.sort || 'tanggal_main', order: q.order || 'asc', page: q.page || '1' };
   // status selalu ditulis (kosong = semua status) agar pilihan "Semua status" tidak kembali ke default Pending
@@ -128,7 +136,7 @@ async function pageAntrean(q) {
       field('order', 'Arah', sel([['asc', 'Naik (A→Z, terdekat)'], ['desc', 'Turun (Z→A, terbaru)']], filter.order))),
     el('div', { class: 'chips' }, el('button', { class: 'btn btn-primary', type: 'submit', text: 'Terapkan' }),
       el('button', { class: 'btn btn-ghost', type: 'button', text: 'Reset filter', onclick: () => go('#/antrean') })));
-  app.replaceChildren(el('div', { class: 'page-head' }, el('div', {}, el('h1', { text: 'Antrean Reservasi' }),
+  root.replaceChildren(el('div', { class: 'page-head' }, el('div', {}, el('h1', { text: 'Antrean Reservasi' }),
     el('p', { class: 'muted', style: 'margin:4px 0 0', text: 'Default: Pending Approval, urut tanggal main terdekat.' }))), stats, form, hasil);
   form.addEventListener('submit', (ev) => {
     ev.preventDefault();

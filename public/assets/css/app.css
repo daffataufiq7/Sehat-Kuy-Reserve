@@ -869,6 +869,12 @@ a:hover {
   color: var(--muted);
 }
 
+/* Nama & spesifikasi lapangan panjangnya beda-beda: sediakan 2 baris agar tombol di bawahnya tidak bergeser */
+.summary dd.dua-baris {
+  line-height: 1.4;
+  min-height: 2.8em;
+}
+
 .summary dd {
   margin: 0;
   text-align: right;
@@ -1740,7 +1746,7 @@ dialog.confirm .actions {
 
 .subcourt-card {
   background: var(--paper);
-  border: 1.5px solid var(--line);
+  border: 2px solid var(--line); /* tebal sama dengan kartu terpilih agar ukuran tidak berubah */
   border-radius: 12px;
   padding: 12px 14px;
   display: flex;
@@ -1748,7 +1754,7 @@ dialog.confirm .actions {
   gap: 6px;
   text-align: left;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
   box-shadow: 0 1px 3px rgba(0,0,0,0.03);
   position: relative;
   overflow: hidden;
@@ -1756,14 +1762,13 @@ dialog.confirm .actions {
 }
 
 .subcourt-card:hover {
-  transform: translateY(-2px);
   border-color: var(--pitch);
   box-shadow: 0 6px 16px var(--pitch-glow);
 }
 
 .subcourt-card.active {
   background: #F2FAF6;
-  border: 2px solid var(--pitch);
+  border-color: var(--pitch);
   box-shadow: 0 0 0 2px var(--pitch-soft), 0 8px 20px var(--pitch-glow);
 }
 
@@ -1814,6 +1819,13 @@ dialog.confirm .actions {
   padding-top: 6px;
   border-top: 1px dashed var(--line);
   font-size: 11.5px;
+  height: 28px; /* tinggi tetap: teks "Tersedia" (emoji) dan "Terpilih" punya tinggi huruf berbeda */
+}
+
+/* Saat jadwal dimuat ulang, redupkan hanya bila memakan waktu agar tidak berkedip */
+#slot-box[inert] {
+  opacity: 0.5;
+  transition: opacity 0.15s 0.3s;
 }
 
 .subcourt-status {
