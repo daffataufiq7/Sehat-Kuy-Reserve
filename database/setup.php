@@ -41,6 +41,14 @@ foreach ([
     ['ProBall Arena Basketball Hub', 'Basket', 'Outdoor', 80000, '07:00:00', '22:00:00', 'Bantul · Parkir, lampu malam, tribun penonton', 1],
     ['Garuda Sport Center Voli', 'Voli', 'Outdoor', 70000, '07:00:00', '21:00:00', 'Sleman · Parkir, net standar, shower', 1],
     ['GOR Champion Futsal (Cabang 2 - Renovasi)', 'Futsal', 'Outdoor', 90000, '07:00:00', '22:00:00', 'Sedang renovasi lantai', 0],
+    ['Arena Nusantara Futsal Center', 'Futsal', 'Indoor', 110000, '08:00:00', '23:00:00', 'Depok Sleman · Vinyl standar FIFA, loker digital, mushola, kafe', 1],
+    ['Mataram Premier Futsal Arena', 'Futsal', 'Indoor', 95000, '07:00:00', '23:00:00', 'Umbulharjo · Rumput sintetis premium, skor digital, parkir luas', 1],
+    ['Istora Kaliurang Badminton Hall', 'Badminton', 'Indoor', 65000, '06:00:00', '22:00:00', 'Kaliurang · 8 court karpet BWF, pro shop senar raket, tribun', 1],
+    ['Srikandi Badminton Arena', 'Badminton', 'Indoor', 55000, '07:00:00', '22:00:00', 'Gamping · Lantai vinyl anti-slip, ruang tunggu AC, kantin sehat', 1],
+    ['Hoopers 3x3 & Fullcourt Arena', 'Basket', 'Indoor', 120000, '08:00:00', '22:00:00', 'Seturan · Parquet kayu maple, shot clock 24s, ruang ganti shower', 1],
+    ['StreetBall Mandala Court', 'Basket', 'Outdoor', 75000, '06:00:00', '22:00:00', 'Kridosono · Lantai akrilik cushion warna, lampu sorot LED malam', 1],
+    ['Jogja Volley Dome', 'Voli', 'Indoor', 85000, '07:00:00', '22:00:00', 'Mlati Sleman · Matras Taraflex FIVB, tribun 200 kursi, ruang medis', 1],
+    ['Merapi Spike Volley Center', 'Voli', 'Indoor', 65000, '07:00:00', '21:00:00', 'Pakem · Lapangan indoor sejuk, net antena resmi, parkir bus/mobil', 1],
 ] as $row) {
     $lap->execute($row);
 }
@@ -59,7 +67,7 @@ foreach ($usersKelompok as $u) {
     $userStmt->execute($u);
 }
 
-echo "Data awal: 5 lapangan (1 nonaktif), akun admin/sehatkuy (pengelola), petugas/sehatkuy (petugas), dan 3 akun pengguna kelompok 01 (Fajri, Daffa, Fachry).\n";
+echo "Data awal: 13 lapangan (12 aktif, 1 nonaktif), akun admin/sehatkuy (pengelola), petugas/sehatkuy (petugas), dan 3 akun pengguna kelompok 01 (Fajri, Daffa, Fachry).\n";
 
 if (in_array('--demo', $argv, true)) {
     $slot = new SlotService();

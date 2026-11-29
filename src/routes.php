@@ -154,4 +154,63 @@ $router->add('GET', '/user/members', function () {
     return Response::ok($members);
 });
 
+// ---------------------------------------------------------------- manajemen lapangan (admin)
+$validLapangan = static function (array $body): array {
+    $v = Validator::make($body)
+        ->onlyFields(['nama_lapangan', 'jenis_olahraga', 'tipe', 'harga_per_jam', 'jam_buka', 'jam_tutup', 'fasilitas', 'status_aktif'])
+        ->text('nama_lapangan', 3, 60, true, 'Nama GOR / Lapangan')
+        ->in('jenis_olahraga', ['Futsal', 'Badminton', 'Basket', 'Voli'], true, 'Jenis olahraga')
+        ->in('tipe', ['Indoor', 'Outdoor'], true, 'Tipe lapangan')
+        ->intRange('harga_per_jam', 10000, 2000000, true, 'Harga per jam')
+        ->hour('jam_buka', true, 'Jam buka')
+        ->hour('jam_tutup', true, 'Jam tutup')
+        ->text('fasilitas', 0, 150, false, 'Fasilitas')
+        ->intRange('status_aktif', 0, 1, false, 'Status aktif', 1);
+    $in = $v->validate();
+    $buka = (int) substr($in['jam_buka'], 0, 2);
+    $tutup = (int) substr($in['jam_tutup'], 0, 2);
+    if ($tutup <= $buka) {
+        throw ApiException::validation(['jam_tutup' => 'Jam tutup harus lebih besar dari jam buka.']);
+    }
+    return $in;
+};
+
+$router->add('GET', '/admin/lapangan', function (Request $req) {
+    Auth::requireAdmin($req, 'lapangan.list');
+    $repo = new LapanganRepository();
+    $items = $repo->listSemua();
+    return Response::ok($items, '', ['total' => count($items)]);
+});
+
+$router->add('POST', '/admin/lapangan', function (Request $req) use ($validLapangan) {
+    Auth::requireAdmin($req, 'lapangan.kelola', true);
+    $in = $validLapangan($req->json());
+    $repo = new LapanganRepository();
+    $id = $repo->insert($in);
+    return Response::created($repo->findById($id), 'Venue GOR / Lapangan baru berhasil ditambahkan.');
+});
+
+$router->add('PATCH', '/admin/lapangan/{id}', function (Request $req, array $p) use ($validLapangan) {
+    Auth::requireAdmin($req, 'lapangan.kelola', true);
+    if (!ctype_digit($p['id'])) {
+        throw ApiException::notFound('Lapangan tidak ditemukan.');
+    }
+    $id = (int) $p['id'];
+    $repo = new LapanganRepository();
+    $lama = $repo->findById($id) ?? throw ApiException::notFound('Lapangan tidak ditemukan.');
+    $merged = array_merge([
+        'nama_lapangan'  => $lama['nama_lapangan'],
+        'jenis_olahraga' => $lama['jenis_olahraga'],
+        'tipe'           => $lama['tipe'],
+        'harga_per_jam'  => $lama['harga_per_jam'],
+        'jam_buka'       => $lama['jam_buka'],
+        'jam_tutup'      => $lama['jam_tutup'],
+        'fasilitas'      => $lama['fasilitas'],
+        'status_aktif'   => $lama['status_aktif'],
+    ], $req->json());
+    $in = $validLapangan($merged);
+    $repo->update($id, $in);
+    return Response::ok($repo->findById($id), 'Data lapangan berhasil diperbarui.');
+});
+
 return $router;

@@ -18,10 +18,12 @@ final class Auth
 
     /** Matriks izin admin (L. Praktik 8). Pengguna publik ditangani terpisah. */
     private const IZIN = [
-        'reservasi.list'     => [self::ROLE_PENGELOLA, self::ROLE_PETUGAS],
-        'reservasi.detail'   => [self::ROLE_PENGELOLA, self::ROLE_PETUGAS],
+        'reservasi.list'       => [self::ROLE_PENGELOLA, self::ROLE_PETUGAS],
+        'reservasi.detail'     => [self::ROLE_PENGELOLA, self::ROLE_PETUGAS],
         'reservasi.verifikasi' => [self::ROLE_PENGELOLA, self::ROLE_PETUGAS],
-        'reservasi.arsip'    => [self::ROLE_PENGELOLA],
+        'reservasi.arsip'      => [self::ROLE_PENGELOLA],
+        'lapangan.list'        => [self::ROLE_PENGELOLA, self::ROLE_PETUGAS],
+        'lapangan.kelola'      => [self::ROLE_PENGELOLA, self::ROLE_PETUGAS],
     ];
 
     public static function startSession(): void

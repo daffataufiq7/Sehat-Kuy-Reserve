@@ -69,4 +69,7 @@ export const api = {
   userLogout: () => request('POST', '/user/logout', { body: {} }),
   userMembers: () => request('GET', '/user/members'),
   userRiwayat: () => request('GET', '/user/riwayat'),
+  adminLapangan: () => request('GET', '/admin/lapangan'),
+  tambahLapangan: (body) => request('POST', '/admin/lapangan', { body }),
+  ubahLapangan: (id, body) => request('PATCH', `/admin/lapangan/${id}`, { body }),
 };

@@ -146,10 +146,10 @@ a:hover {
 
 .topbar-in, .wrap {
   width: 100%; /* tanpa ini, baris yang bisa digeser (tab venue, tanggal) melebarkan seluruh halaman di HP */
-  max-width: 1140px;
+  max-width: 100%;
   margin: 0 auto;
-  padding-left: max(20px, env(safe-area-inset-left, 0px));
-  padding-right: max(20px, env(safe-area-inset-right, 0px));
+  padding-left: max(clamp(16px, 3vw, 44px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(16px, 3vw, 44px), env(safe-area-inset-right, 0px));
 }
 
 .topbar-in {
@@ -280,13 +280,13 @@ a:hover {
 }
 
 .grid-3 {
-  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 24px;
 }
 
 .two-col {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 380px;
   gap: 24px;
   align-items: start;
 }
@@ -400,6 +400,173 @@ a:hover {
   border-color: rgba(255, 255, 255, 0.7);
   color: #FFFFFF;
   transform: translateY(-2px);
+}
+
+/* Split Hero Banner with Auto-Sliding Arena Showcase */
+.card.hero-card.hero-card-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(320px, 0.82fr);
+  gap: 28px;
+  align-items: center;
+  padding: 32px 34px;
+}
+
+.hero-left-col {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-showcase-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.hero-showcase-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 250px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #06281B;
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.42);
+}
+
+.hero-showcase-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.07);
+  transition: opacity 0.85s ease-in-out, transform 4.2s ease-out;
+  pointer-events: none;
+}
+
+.hero-showcase-img.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hero-showcase-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 28, 19, 0.35) 0%, rgba(6, 28, 19, 0.1) 40%, rgba(6, 28, 19, 0.9) 100%);
+  pointer-events: none;
+}
+
+.hero-showcase-top-badges {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 2;
+}
+
+.hero-showcase-tag {
+  background: rgba(6, 38, 25, 0.82);
+  backdrop-filter: blur(8px);
+  color: #6EE7B7;
+  border: 1px solid rgba(110, 231, 183, 0.4);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+.hero-live-badge {
+  background: rgba(255, 255, 255, 0.92);
+  color: #064E3B;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 6px #10B981;
+}
+
+.hero-showcase-caption {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  right: 14px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hero-showcase-text {
+  min-width: 0;
+}
+
+.hero-showcase-title {
+  color: #FFFFFF !important;
+  font-size: 19px !important;
+  font-weight: 800;
+  margin: 0 0 2px !important;
+  line-height: 1.2;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.hero-showcase-sub {
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 12px;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.hero-showcase-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding-bottom: 2px;
+}
+
+.hero-showcase-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.42);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.hero-showcase-dot.active {
+  width: 24px;
+  background: #34D399;
+}
+
+@media (max-width: 940px) {
+  .card.hero-card.hero-card-split {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 24px 20px;
+  }
+  .hero-showcase-frame {
+    min-height: 210px;
+  }
 }
 
 /* Court Previews & Modern Cards */
@@ -536,15 +703,33 @@ a:hover {
 }
 
 .platform-pill {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(6, 38, 25, 0.55);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  color: #FFFFFF;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 5px 12px;
+  color: #D1FAE5;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(110, 231, 183, 0.35);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.platform-pill::before {
+  content: "✓";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #34D399;
+  color: #064E3B;
+  font-size: 10px;
+  font-weight: 900;
 }
 .court-card-body {
   padding: 24px 26px 26px;
@@ -2349,20 +2534,2052 @@ dialog.confirm .actions {
   gap: 8px;
 }
 
-/* User Login Page (Dedicated Route) */
-.user-login-page-card {
-  max-width: 500px;
-  margin: 24px auto;
+/* User & Admin Login Page (Dedicated Split-Screen Layout) */
+body.is-login-route > .topbar,
+body.is-login-route > .footer {
+  display: none;
+}
+
+body.is-login-route > #app.wrap {
+  max-width: none;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+}
+
+.login-split-screen {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  width: 100%;
+  min-height: 100vh;
+  background: var(--paper);
+}
+
+.login-hero-side {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px 48px;
+  color: #FFFFFF;
+  background: #073826;
+}
+
+.login-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 0.9s ease-in-out, transform 4.5s ease-out;
+  pointer-events: none;
+}
+
+.login-hero-img.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.login-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(13, 122, 84, 0.45) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(10, 24, 18, 0.55) 0%, rgba(7, 45, 30, 0.82) 55%, rgba(6, 28, 19, 0.95) 100%);
+}
+
+.login-hero-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  gap: 32px;
+}
+
+.login-brand-light {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: 0.02em;
+  color: #FFFFFF !important;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  align-self: flex-start;
+}
+
+.mark-light {
+  width: 30px;
+  height: 22px;
+  border: 2px solid #4ADE80;
+  border-radius: 6px;
+  position: relative;
+  background: rgba(74, 222, 128, 0.18);
+  box-shadow: 0 2px 10px rgba(74, 222, 128, 0.25);
+}
+
+.mark-light::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid #4ADE80;
+}
+
+.login-hero-text {
+  max-width: 540px;
+  margin-block: auto;
+}
+
+.login-hero-pill {
+  display: inline-block;
+  background: rgba(74, 222, 128, 0.18);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  color: #A7F3D0;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 5px 14px;
+  border-radius: 999px;
+  margin-bottom: 16px;
+  backdrop-filter: blur(8px);
+}
+
+.login-hero-text h1 {
+  color: #FFFFFF;
+  font-size: 40px;
+  line-height: 1.12;
+  margin-bottom: 14px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+.login-hero-text p {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 15.5px;
+  line-height: 1.6;
+  margin: 0 0 24px;
+}
+
+.login-hero-features {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.login-feature-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #F0FDF4;
+}
+
+.login-feature-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(74, 222, 128, 0.22);
+  border: 1px solid rgba(74, 222, 128, 0.5);
+  color: #4ADE80;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.login-hero-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.login-venue-badge {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.login-venue-sport {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6EE7B7;
+}
+
+.login-venue-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.login-hero-gallery {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.login-thumb-btn {
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  overflow: hidden;
+  width: 50px;
+  height: 36px;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  opacity: 0.7;
+}
+
+.login-thumb-btn:hover,
+.login-thumb-btn.active {
+  border-color: #4ADE80;
+  opacity: 1;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.login-mini-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.login-gallery-caption {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.8);
+  margin-left: 6px;
+}
+
+/* Right Column: Form Side */
+.login-form-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 32px 48px 40px;
   background: #FFFFFF;
-  border-radius: 20px;
-  padding: 36px 32px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+  overflow-y: auto;
+}
+
+.login-form-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.login-back-link,
+.login-admin-link {
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 7px 14px;
+  border-radius: 999px;
+  transition: all 0.15s ease;
+}
+
+.login-back-link {
+  color: var(--ink);
+  background: var(--soft);
+}
+
+.login-back-link:hover {
+  background: #DCE8E2;
+  color: var(--pitch-dark);
+}
+
+.login-admin-link {
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.login-admin-link:hover {
+  color: var(--pitch-dark);
+  border-color: var(--pitch);
+  background: var(--pitch-soft);
+}
+
+.login-form-box {
+  width: 100%;
+  max-width: 430px;
+  margin: auto;
+}
+
+.login-form-box .modal-head {
+  margin-bottom: 22px;
+}
+
+.login-form-box .modal-head h2 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.login-quick-accounts {
+  background: #F8FAFC;
   border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+}
+
+.login-quick-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.login-quick-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 8px;
+}
+
+.login-quick-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 10px;
+  padding: 7px 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-width: 0;
+}
+
+.login-quick-chip:hover {
+  border-color: var(--pitch);
+  background: #F0FDF4;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(13, 122, 84, 0.1);
+}
+
+.login-quick-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--pitch-soft);
+  color: var(--pitch-dark);
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.login-quick-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.login-quick-info b {
+  font-size: 12.5px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.login-quick-info small {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.login-split-form {
+  gap: 16px;
+}
+
+.login-submit-btn {
+  padding: 13px 20px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 12px;
+  margin-top: 4px;
+  box-shadow: 0 6px 18px rgba(13, 122, 84, 0.24);
+}
+
+.login-form-bottom-note {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 13.5px;
+}
+
+.login-form-bottom-note a {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.login-form-bottom-note a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 920px) {
+  .login-split-screen {
+    grid-template-columns: 1fr;
+  }
+  .login-hero-side {
+    min-height: 280px;
+    padding: 24px 20px;
+  }
+  .login-hero-text h1 {
+    font-size: 26px;
+  }
+  .login-hero-text p {
+    font-size: 14px;
+    margin-bottom: 14px;
+  }
+  .login-hero-features {
+    display: none;
+  }
+  .login-form-side {
+    padding: 24px 20px 36px;
+  }
 }
 
 /* Tinggi pilihan dan input tanggal disamakan agar sejajar */
 .field input, .field select {
   min-height: 44px;
+}
+
+/* ==========================================================================
+   Metode Pembayaran DP 50% (QRIS Barcode & Transfer Bank)
+   ========================================================================== */
+.payment-dp-section {
+  margin-top: 22px;
+  margin-bottom: 18px;
+  padding: 20px;
+  background: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 16px;
+}
+
+.payment-dp-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed #CBD5E1;
+}
+
+.payment-dp-pill {
+  display: inline-block;
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FDE68A;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.payment-dp-header h3 {
+  font-size: 18px;
+  margin: 0 0 4px;
+  color: var(--ink);
+}
+
+.payment-dp-header .muted {
+  font-size: 13px;
+  margin: 0;
+  max-width: 52ch;
+}
+
+.payment-dp-summary-badge {
+  background: #ECFDF5;
+  border: 1.5px solid #A7F3D0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 170px;
+}
+
+.payment-dp-summary-badge > span:first-child {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #065F46;
+}
+
+.dp-amount-highlight {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--pitch-dark);
+  line-height: 1.1;
+}
+
+.dp-sisa-amount {
+  font-size: 11.5px;
+  color: #047857;
+  font-weight: 600;
+}
+
+.payment-sub-label {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.payment-scheme-group {
+  margin-bottom: 16px;
+}
+
+.payment-scheme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.payment-scheme-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  background: #FFFFFF;
+  border: 2px solid #E2E8F0;
+  border-radius: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.payment-scheme-btn:hover {
+  border-color: var(--pitch);
+  background: #F0FDF4;
+}
+
+.payment-scheme-btn.active {
+  border-color: var(--pitch);
+  background: #ECFDF5;
+  box-shadow: 0 4px 12px rgba(13, 122, 84, 0.12);
+}
+
+.scheme-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.scheme-top b {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.scheme-tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.scheme-tag.lunas {
+  background: #DCFCE7;
+  color: #14532D;
+}
+
+.scheme-price {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--pitch-dark);
+  line-height: 1.15;
+}
+
+.payment-scheme-btn small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.payment-empty-prompt {
+  background: #FFFFFF;
+  border: 1.5px dashed #CBD5E1;
+  border-radius: 12px;
+  padding: 18px 16px;
+  text-align: center;
+}
+
+.payment-empty-prompt b {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.payment-empty-prompt p {
+  font-size: 12.5px;
+  margin: 0 auto;
+  max-width: 48ch;
+}
+
+.payment-method-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.payment-method-tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #FFFFFF;
+  border: 2px solid #E2E8F0;
+  border-radius: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.payment-method-tab:hover {
+  border-color: var(--pitch);
+  background: #F0FDF4;
+}
+
+.payment-method-tab.active {
+  border-color: var(--pitch);
+  background: #F0FDF4;
+  box-shadow: 0 4px 12px rgba(13, 122, 84, 0.12);
+}
+
+.pm-tab-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--pitch-soft);
+  color: var(--pitch-dark);
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.payment-method-tab.active .pm-tab-badge {
+  background: var(--pitch);
+  color: #FFFFFF;
+}
+
+.pm-tab-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pm-tab-text b {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.pm-tab-text small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* QRIS Panel */
+.qris-card-box {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.qris-header-bar {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 2px solid #0F172A;
+  text-align: left;
+}
+
+.qris-logo-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.qris-logo-text b {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #0F172A;
+  line-height: 1;
+}
+
+.qris-logo-text small {
+  font-size: 9.5px;
+  color: #475569;
+  font-weight: 600;
+}
+
+.qris-gpn-pill {
+  background: #FEE2E2;
+  color: #991B1B;
+  border: 1px solid #FECACA;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.qris-merchant-info {
+  margin-bottom: 10px;
+}
+
+.qris-merchant-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0F172A;
+  letter-spacing: 0.03em;
+}
+
+.qris-nmid {
+  font-size: 11px;
+  color: #64748B;
+  font-weight: 600;
+}
+
+.qris-svg-frame {
+  padding: 10px;
+  background: #FFFFFF;
+  border: 2px solid #E2E8F0;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  margin-bottom: 12px;
+}
+
+.qris-svg-frame svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.qris-amount-pill {
+  background: #DCFCE7;
+  color: #14532D;
+  border: 1px solid #86EFAC;
+  font-size: 13.5px;
+  font-weight: 800;
+  padding: 6px 16px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.qris-scan-hint {
+  font-size: 12px;
+  color: var(--muted);
+  max-width: 46ch;
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* Bank Transfer Panel */
+.bank-panel {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.bank-picker-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.bank-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.bank-tab-btn {
+  padding: 7px 16px;
+  border-radius: 8px;
+  border: 1.5px solid #CBD5E1;
+  background: #F8FAFC;
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.bank-tab-btn:hover {
+  border-color: var(--pitch);
+  color: var(--pitch-dark);
+}
+
+.bank-tab-btn.active {
+  background: var(--pitch);
+  color: #FFFFFF;
+  border-color: var(--pitch);
+}
+
+.bank-account-card {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.bank-account-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px dashed #CBD5E1;
+}
+
+.bank-label-sm {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--pitch-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.bank-norek-num {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 800;
+  color: #0F172A;
+  letter-spacing: 0.04em;
+  margin: 2px 0;
+}
+
+.bank-an-text {
+  font-size: 12.5px;
+  color: #475569;
+  font-weight: 600;
+}
+
+.btn-copy-sm {
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: 8px;
+}
+
+.bank-nominal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #065F46;
+  margin-bottom: 8px;
+}
+
+.bank-dp-nominal {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--pitch-dark);
+}
+
+.bank-transfer-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.payment-confirm-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.payment-confirm-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  accent-color: var(--pitch);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .payment-method-tabs {
+    grid-template-columns: 1fr;
+  }
+  .payment-dp-summary-badge {
+    width: 100%;
+    text-align: left;
+  }
+}
+
+/* ==========================================================================
+   Metode Pembayaran DP 50% (QRIS Barcode & Transfer Bank) di Form Reservasi
+   ========================================================================== */
+.payment-dp-section {
+  margin-top: 22px;
+  margin-bottom: 18px;
+  padding: 20px;
+  background: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 16px;
+}
+
+.payment-dp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.payment-dp-pill {
+  display: inline-block;
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FDE68A;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.payment-dp-header h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+
+.payment-dp-header .muted {
+  font-size: 13px;
+  margin: 0;
+  max-width: 54ch;
+}
+
+.payment-dp-summary-badge {
+  background: #FFFFFF;
+  border: 1.5px solid #86EFAC;
+  border-radius: 12px;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  box-shadow: 0 2px 8px rgba(13, 122, 84, 0.08);
+}
+
+.payment-dp-summary-badge > span:first-child {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #166534;
+}
+
+.dp-amount-highlight {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--pitch-dark);
+  line-height: 1.1;
+}
+
+.dp-sisa-amount {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.payment-sub-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.payment-scheme-group {
+  margin-bottom: 16px;
+}
+
+.payment-scheme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.payment-scheme-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  background: #FFFFFF;
+  border: 2px solid #CBD5E1;
+  border-radius: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.payment-scheme-btn:hover {
+  border-color: var(--pitch);
+  background: #F0FDF4;
+}
+
+.payment-scheme-btn.active {
+  border-color: var(--pitch);
+  background: #ECFDF5;
+  box-shadow: 0 0 0 2px rgba(13, 122, 84, 0.14);
+}
+
+.scheme-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scheme-top b {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.scheme-tag {
+  background: #FEF3C7;
+  color: #92400E;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.scheme-tag.lunas {
+  background: #DCFCE7;
+  color: #14532D;
+}
+
+.scheme-price {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--pitch-dark);
+  line-height: 1.15;
+}
+
+.payment-scheme-btn small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.payment-empty-prompt {
+  background: #FFFFFF;
+  border: 1.5px dashed #CBD5E1;
+  border-radius: 12px;
+  padding: 16px 18px;
+  text-align: center;
+}
+
+.payment-empty-prompt b {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.payment-empty-prompt .muted {
+  font-size: 12.5px;
+  margin: 0 auto;
+  max-width: 50ch;
+}
+
+.payment-method-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.payment-method-tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #FFFFFF;
+  border: 2px solid #CBD5E1;
+  border-radius: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.payment-method-tab:hover {
+  border-color: var(--pitch);
+  background: #F0FDF4;
+}
+
+.payment-method-tab.active {
+  border-color: var(--pitch);
+  background: #ECFDF5;
+  box-shadow: 0 0 0 2px rgba(13, 122, 84, 0.14);
+}
+
+.pm-tab-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--pitch-soft);
+  color: var(--pitch-dark);
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.payment-method-tab.active .pm-tab-badge {
+  background: var(--pitch);
+  color: #FFFFFF;
+}
+
+.pm-tab-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pm-tab-text b {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.pm-tab-text small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* QRIS Panel */
+.qris-card-box {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.qris-header-bar {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 2px solid #DC2626;
+  text-align: left;
+}
+
+.qris-logo-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.qris-logo-text b {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #0F172A;
+  line-height: 1;
+}
+
+.qris-logo-text small {
+  font-size: 10px;
+  color: #64748B;
+  font-weight: 600;
+}
+
+.qris-gpn-pill {
+  background: #FEE2E2;
+  color: #991B1B;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.qris-merchant-info {
+  margin-bottom: 10px;
+}
+
+.qris-merchant-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0F172A;
+  letter-spacing: 0.03em;
+}
+
+.qris-nmid {
+  font-size: 11px;
+  color: #64748B;
+  font-weight: 600;
+}
+
+.qris-svg-frame {
+  padding: 10px;
+  background: #FFFFFF;
+  border: 2px solid #0F172A;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+.qris-svg-frame svg {
+  display: block;
+}
+
+.qris-amount-pill {
+  background: #DCFCE7;
+  color: #14532D;
+  border: 1px solid #86EFAC;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 6px 16px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.qris-scan-hint {
+  font-size: 12px;
+  color: var(--muted);
+  max-width: 44ch;
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* Bank Transfer Panel */
+.bank-panel {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.bank-picker-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.bank-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.bank-tab-btn {
+  padding: 7px 16px;
+  border-radius: 8px;
+  border: 1.5px solid #CBD5E1;
+  background: #F8FAFC;
+  font-size: 13px;
+  font-weight: 800;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.bank-tab-btn:hover {
+  border-color: var(--pitch);
+  color: var(--pitch-dark);
+}
+
+.bank-tab-btn.active {
+  background: var(--pitch);
+  color: #FFFFFF;
+  border-color: var(--pitch);
+}
+
+.bank-account-card {
+  background: #F0FDF4;
+  border: 1.5px dashed #86EFAC;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.bank-account-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #BBF7D0;
+}
+
+.bank-label-sm {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #166534;
+  letter-spacing: 0.04em;
+}
+
+.bank-norek-num {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 800;
+  color: #14532D;
+  letter-spacing: 0.04em;
+}
+
+.bank-an-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #166534;
+}
+
+.btn-copy-sm {
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: 8px;
+}
+
+.bank-nominal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #14532D;
+  margin-bottom: 6px;
+}
+
+.bank-dp-nominal {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--pitch-dark);
+}
+
+.bank-transfer-hint {
+  font-size: 12px;
+  color: #166534;
+  margin: 0;
+}
+
+.payment-confirm-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.payment-confirm-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--pitch);
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .payment-dp-section {
+    padding: 14px;
+  }
+  .payment-method-tabs,
+  .payment-scheme-grid {
+    grid-template-columns: 1fr;
+  }
+  .payment-dp-summary-badge {
+    width: 100%;
+    align-items: flex-start;
+  }
+}
+
+/* ==========================================================================
+   Halaman Riwayat Reservasi & Preview E-Voucher (Read-Only Professional UI)
+   ========================================================================== */
+.riwayat-hero-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding: 22px 26px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.riwayat-stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.riwayat-stat-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow-sm);
+}
+
+.r-stat-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.r-stat-val {
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.r-stat-val.amber { color: #B45309; }
+.r-stat-val.green { color: var(--pitch-dark); }
+.r-stat-val.muted { color: #64748B; }
+
+.riwayat-filter-bar {
+  margin-bottom: 18px;
+}
+
+.riwayat-cards-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.riwayat-ticket-card {
+  padding: 0 !important;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.riwayat-ticket-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(13, 122, 84, 0.35);
+  box-shadow: var(--shadow-md);
+}
+
+.riwayat-card-media {
+  position: relative;
+  background: #111E18;
+  min-height: 170px;
+}
+
+.riwayat-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.riwayat-sport-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(17, 30, 24, 0.85);
+  backdrop-filter: blur(6px);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.riwayat-card-main {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.riwayat-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.riwayat-kode-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.riwayat-kode-pill {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--pitch-dark);
+  background: var(--pitch-soft);
+  border: 1px solid rgba(13, 122, 84, 0.22);
+  padding: 3px 12px;
+  border-radius: 8px;
+}
+
+.riwayat-created-date {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.riwayat-venue-title {
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--ink);
+}
+
+.riwayat-info-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.r-info-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.r-info-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.r-info-box b {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.r-price-text {
+  color: var(--pitch-dark) !important;
+  font-weight: 800;
+}
+
+.riwayat-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  margin-top: auto;
+}
+
+.riwayat-status-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  flex: 1;
+  min-width: 200px;
+}
+
+.riwayat-status-note.is-danger {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.btn-preview-ticket {
+  padding: 9px 18px;
+  font-size: 13.5px;
+  font-weight: 700;
+  border-radius: 10px;
+}
+
+/* Modal Preview E-Voucher */
+.riwayat-preview-modal {
+  max-width: 600px !important;
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 22px !important;
+}
+
+.preview-ticket-banner {
+  position: relative;
+  min-height: 165px;
+  display: flex;
+  align-items: flex-end;
+  padding: 20px 24px;
+  color: #FFFFFF;
+}
+
+.preview-ticket-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-ticket-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.3) 0%, rgba(7, 45, 30, 0.92) 90%);
+}
+
+.preview-close-btn {
+  top: 14px !important;
+  right: 14px !important;
+  z-index: 3;
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #0F172A !important;
+}
+
+.preview-ticket-head-info {
+  position: relative;
+  z-index: 2;
+}
+
+.preview-sport-pill {
+  display: inline-block;
+  background: rgba(74, 222, 128, 0.22);
+  border: 1px solid rgba(74, 222, 128, 0.5);
+  color: #D1FAE5;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.preview-ticket-head-info h2 {
+  color: #FFFFFF;
+  font-size: 24px;
+  margin: 0 0 4px;
+}
+
+.preview-sub-date {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 600;
+}
+
+.preview-ticket-body {
+  padding: 22px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.preview-code-bar {
+  background: #F0FDF4;
+  border: 2px dashed #86EFAC;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.preview-code-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #166534;
+}
+
+.preview-code-val {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 800;
+  color: #14532D;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.preview-code-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.preview-status-callout {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  color: #334155;
+}
+
+.preview-status-callout.status-disetujui {
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+  color: #065F46;
+}
+
+.preview-status-callout.status-pending-approval {
+  background: #FFFBEB;
+  border-color: #FDE68A;
+  color: #92400E;
+}
+
+.preview-status-callout.status-ditolak {
+  background: #FEF2F2;
+  border-color: #FECACA;
+  color: #991B1B;
+}
+
+.preview-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.preview-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.preview-detail-item.full {
+  grid-column: 1 / -1;
+  padding-top: 8px;
+  border-top: 1px dashed #CBD5E1;
+}
+
+.preview-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.preview-detail-item b {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.preview-payment-box {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preview-pay-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+}
+
+.preview-readonly-note {
+  font-size: 12px;
+  color: #475569;
+  background: #F1F5F9;
+  padding: 9px 12px;
+  border-radius: 8px;
+  line-height: 1.45;
+}
+
+.preview-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   Admin: Kelola Lapangan & Rekapitulasi Payment
+   ========================================================================== */
+.admin-venue-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.admin-court-card.is-inactive {
+  opacity: 0.78;
+  border-style: dashed;
+}
+
+.admin-venue-status-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+
+.admin-venue-status-pill.aktif {
+  background: rgba(220, 252, 231, 0.96);
+  color: #14532D;
+}
+
+.admin-venue-status-pill.nonaktif {
+  background: rgba(254, 243, 199, 0.96);
+  color: #92400E;
+}
+
+.admin-court-footer {
+  flex-wrap: wrap;
+}
+
+.admin-lapangan-modal-card {
+  max-width: 580px !important;
+}
+
+.admin-form-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-form-row-3 {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 12px;
+}
+
+.payment-recap-breakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.payment-channel-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.channel-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.channel-badge.qris {
+  background: #DCFCE7;
+  color: #14532D;
+  border: 1px solid #86EFAC;
+}
+
+.channel-badge.tf {
+  background: #DBEAFE;
+  color: #1E3A8A;
+  border: 1px solid #93C5FD;
+}
+
+.channel-val {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.pay-method-pill,
+.pay-scheme-pill {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  margin-right: 4px;
+  margin-bottom: 2px;
+}
+
+.pay-method-pill {
+  background: #F1F5F9;
+  color: #0F172A;
+  border: 1px solid #CBD5E1;
+}
+
+.pay-scheme-pill.dp {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.pay-scheme-pill.lunas {
+  background: #DCFCE7;
+  color: #14532D;
+}
+
+.payment-recap-footer-bar {
+  margin-top: 14px;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: #F8FAFC;
+}
+
+.payment-recap-totals {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+}
+
+@media (max-width: 760px) {
+  .riwayat-ticket-card {
+    grid-template-columns: 1fr;
+  }
+  .riwayat-card-media {
+    height: 140px;
+  }
+  .preview-detail-grid,
+  .admin-form-row-2,
+  .admin-form-row-3 {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ==========================================================================
