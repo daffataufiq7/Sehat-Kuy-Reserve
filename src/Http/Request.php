@@ -20,6 +20,9 @@ final class Request
     {
         $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
         $path = $_SERVER['PATH_INFO'] ?? '';
+        if ($path === '' && isset($_GET['__route'])) {
+            $path = (string) $_GET['__route'];
+        }
         if ($path === '') {
             // Tanpa PATH_INFO (mis. lewat .htaccess rewrite): ambil bagian setelah "/api"
             $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
@@ -28,6 +31,8 @@ final class Request
             $path = preg_replace('#^/index\.php#', '', $path) ?: '/';
         }
         $path = '/' . trim($path, '/');
+        $query = $_GET;
+        unset($query['__route']);
         $headers = [];
         foreach ($_SERVER as $k => $v) {
             if (str_starts_with($k, 'HTTP_')) {
@@ -37,7 +42,7 @@ final class Request
         if (isset($_SERVER['CONTENT_TYPE'])) {
             $headers['content-type'] = $_SERVER['CONTENT_TYPE'];
         }
-        return new self($method, $path, $_GET, (string) file_get_contents('php://input'), $headers);
+        return new self($method, $path, $query, (string) file_get_contents('php://input'), $headers);
     }
 
     public function header(string $name): ?string
