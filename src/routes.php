@@ -125,14 +125,13 @@ $router->add('POST', '/user/login', function (Request $req) {
         throw new ApiException(401, 'LOGIN_GAGAL', 'Username, email, nomor HP, atau password salah.');
     }
 
-    Auth::startSession();
-    $_SESSION['user'] = [
+    Auth::loginUser([
         'id_pengguna' => (int) $user['id_pengguna'],
         'nama'        => $user['nama'],
         'username'    => $user['username'],
         'email'       => $user['email'],
         'no_whatsapp' => $user['no_telp'],
-    ];
+    ]);
 
     return Response::ok($_SESSION['user'], "Login berhasil! Selamat datang, {$user['nama']}.");
 });
@@ -144,8 +143,7 @@ $router->add('GET', '/user/me', function () {
 });
 
 $router->add('POST', '/user/logout', function () {
-    Auth::startSession();
-    unset($_SESSION['user']);
+    Auth::logoutUser();
     return Response::ok(null, 'Anda telah keluar dari akun pengguna.');
 });
 
